@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
 <title>낱말 퍼즐 동화책</title>
-<meta name="description" content="그림 보고 글자 블록으로 낱말을 맞히면 동화책이 열리는 한글 놀이">
+<meta name="description" content="뜻풀이 낱말 퍼즐을 풀면 동화책이 열리는 한글 놀이">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu&display=swap" rel="stylesheet">
 <style>
@@ -15,6 +16,7 @@ html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:18px/1.45 'Jua','Apple SD Gothic Neo',sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
+[hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2px}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
@@ -25,6 +27,8 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
 .top h1 span{color:var(--acc)}
 .bb{background:#fff;border-radius:16px;min-height:48px;padding:0 14px;font-size:18px;box-shadow:0 4px 0 var(--line);display:inline-flex;align-items:center;text-decoration:none;color:inherit;flex:none}
 .bb.off{opacity:.45}
+@media (max-width:700px){.top{gap:6px;padding:10px 12px 6px}.top h1{flex-basis:100%;font-size:clamp(26px,7.5vw,34px)}.bb{min-height:42px;padding:0 10px;font-size:16px;border-radius:14px}.bb .lbl{display:none}}
+@media (max-height:500px) and (orientation:landscape){.top{padding:6px 12px 4px}.top h1{font-size:26px}.bb{min-height:40px;font-size:15px}.bb .lbl{display:none}}
 .wrap{max-width:1100px;margin:0 auto;padding:6px max(4vw,14px) 40px}
 .card{background:#fff;border-radius:24px;box-shadow:0 7px 0 var(--line)}
 #modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#2b2d42cc;padding:16px}
@@ -41,37 +45,61 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
 <body>
 <style>
 :root{--bg:#fff4f8;--acc:#d6336c;--line:#f6cfe0}
-.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:10px}
-.book{padding:20px;text-align:center;display:grid;gap:6px;border-left:14px solid var(--c)}
-.book .e{font-size:76px;line-height:1}.book h2{margin:0;font-weight:400;font-size:26px}
-.book .p{height:14px;background:#f6e4ec;border-radius:999px;overflow:hidden}.book .p i{display:block;height:100%;background:var(--c)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:10px}
+.book{padding:18px;display:grid;gap:8px;border-left:14px solid var(--c)}
+.book .hd{display:flex;align-items:center;gap:12px}.book .e{font-size:58px;line-height:1}.book h2{margin:0;font-weight:400;font-size:24px}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chs button{min-height:60px;border-radius:16px;background:#fff7fa;box-shadow:0 4px 0 var(--line);font-size:18px;display:grid;place-items:center;line-height:1.2}
+.chs button small{font-size:14px;color:#b48a9e}
+.chs button.done{background:#fff0f6;border:2px solid var(--c)}
+.chs button.lock{opacity:.45}
 #play{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
 #play.on{display:flex}
-.pbar{display:flex;gap:10px;align-items:center;padding:12px}
-.pbar h2{margin:0;flex:1;font-weight:400;font-size:clamp(20px,3vw,26px)}
-.area{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:0 12px 12px}
-@media (orientation:portrait),(max-width:800px){.area{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}}
-.page{background:#fffdf8;border-radius:24px;box-shadow:0 7px 0 var(--line),inset 14px 0 0 #f3e6d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px 18px 18px 30px;text-align:center;min-height:0;overflow:auto}
-.page .pic{font-size:clamp(80px,16vmin,150px);line-height:1}
-.page .pic.lock{filter:blur(10px) grayscale(1);opacity:.5}
-.page .txt{font-size:clamp(22px,3.4vw,32px);line-height:1.5;font-family:'Gaegu','Jua',sans-serif}
-.page .pn{color:#b48a9e;font-size:16px}
-.puz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:auto}
-.puz .q{font-size:clamp(70px,13vmin,120px);line-height:1;animation:bob 2s infinite}
-.slots{display:flex;gap:10px}
-.slots i{width:clamp(64px,10vmin,84px);aspect-ratio:1;border-radius:18px;border:4px dashed #e8a9c2;display:grid;place-items:center;font-style:normal;font-size:clamp(34px,6vmin,46px);background:#fff}
-.slots i.f{border:4px solid var(--acc);animation:pop .3s}
-.blocks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:460px}
-.blocks button{width:clamp(64px,10vmin,84px);aspect-ratio:1;border-radius:18px;background:#ffd6e5;box-shadow:0 6px 0 #e8a9c2;font-size:clamp(34px,6vmin,46px)}
-.blocks button.used{visibility:hidden}.blocks button.no{animation:shake .4s;background:#ffe3e3}
-.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dots i{width:16px;height:16px;border-radius:50%;background:#f3d3e1}.dots i.on{background:var(--acc)}
-.nav{display:flex;gap:10px}
-.nav button{min-height:52px;border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--line);padding:0 18px;font-size:19px}
+.pbar{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.pbar h2{margin:0;flex:1;font-weight:400;font-size:clamp(19px,3vw,26px)}
+.area{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;padding:0 12px 12px}
+@media (orientation:portrait),(max-width:760px){.area{grid-template-columns:1fr;grid-template-rows:auto auto;overflow:auto}}
+.gridw{display:grid;place-items:center;min-height:0}
+.cw{display:grid;gap:3px;width:min(100%,var(--gw));touch-action:manipulation}
+.cw .c{aspect-ratio:1;border-radius:8px;background:#fff;box-shadow:0 3px 0 var(--line);position:relative;display:grid;place-items:center;font-size:var(--fs);cursor:pointer;font-family:'Jua',sans-serif}
+.cw .c.x{visibility:hidden}
+.cw .c i{position:absolute;left:3px;top:1px;font-style:normal;font-size:max(10px,calc(var(--fs)*.35));color:#b48a9e}
+.cw .c.hl{background:#fff3bf}.cw .c.cur{background:#ffe066}
+.cw .c.ok{background:#d3f9d8;color:#2b8a3e}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.clue{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 0 var(--line);font-size:clamp(19px,2.6vw,23px)}
+.clue b{color:var(--acc);font-weight:400}
+.inrow{display:flex;gap:8px}
+#inp{flex:1;min-height:58px;border-radius:16px;border:3px solid var(--line);padding:0 14px;font:400 26px 'Jua',sans-serif;background:#fff;-webkit-user-select:text;user-select:text}
+#inp:focus{outline:none;border-color:var(--acc)}#inp.shake{animation:shake .4s}
+#okB{min-height:58px;border-radius:16px;background:var(--acc);color:#fff;font-size:22px;padding:0 18px;box-shadow:0 4px 0 #a61e4d}
+.blocks{display:flex;flex-wrap:wrap;gap:6px}
+.blocks button{width:52px;height:52px;border-radius:14px;background:#ffd6e5;box-shadow:0 4px 0 #e8a9c2;font-size:26px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{min-height:46px;border-radius:14px;background:#fff;padding:0 14px;font-size:17px;box-shadow:0 4px 0 var(--line)}
+.list{background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 var(--line);font-size:17px;line-height:1.6}
+.list div{cursor:pointer;border-radius:8px;padding:0 4px}.list div.ok{color:#2b8a3e;text-decoration:line-through}.list div.cur{background:#fff3bf}
+.list h4{margin:4px 0;font-weight:400;color:var(--acc)}
+#story{position:fixed;inset:0;z-index:20;background:#fffdf8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#story.on{display:flex}
+#story .pic{font-size:clamp(80px,16vmin,140px);line-height:1;animation:pop .6s}
+#story .txt{font-family:'Gaegu','Jua',sans-serif;font-size:clamp(22px,3.4vw,32px);line-height:1.6;max-width:820px}
+#story .txt b{color:var(--acc);font-weight:700}
+#story .nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#story .nav button{min-height:56px;border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--line);padding:0 18px;font-size:19px}
+#story .nav .main{background:var(--acc);color:#fff;box-shadow:0 4px 0 #a61e4d}
+@media (max-height:500px) and (orientation:landscape){.pbar{padding:4px 10px}#inp,#okB{min-height:46px;font-size:20px}.blocks button{width:42px;height:42px;font-size:21px}.clue{padding:6px 10px;font-size:17px}}
 </style>
-<header class="top"><h1>📚 낱말 퍼즐 <span>동화책</span></h1><a class="bb" href="../#kor">🏠 놀이터</a><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button></header>
-<main class="wrap"><div class="card" style="padding:16px 20px">그림을 보고 글자 블록을 순서대로 눌러 낱말을 만들어요. 맞히면 동화책이 한 쪽씩 열려요! 📖</div><div class="books" id="books"></div></main>
-<section id="play"><div class="pbar"><button class="bb" id="back">← 책장으로</button><h2 id="pTitle"></h2></div>
- <div class="area"><div class="page" id="page"></div><div class="puz" id="puz"></div></div></section>
+<header class="top"><h1>📚 낱말 퍼즐 <span>동화책</span></h1><a class="bb" href="../">🏠 놀이터</a><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button></header>
+<main class="wrap"><div class="card" style="padding:16px 20px">뜻풀이를 읽고 <b style="font-weight:400;color:var(--acc)">가로세로 낱말 퍼즐</b>을 풀어요. 한 장을 다 풀면 동화책 한 쪽이 열려요! 📖<br><span style="color:#b48a9e">글자판으로 직접 쓰거나, 🔤 글자 블록을 눌러서 써도 돼요.</span></div><div class="books" id="books"></div></main>
+<section id="play"><div class="pbar"><button class="bb" id="back">← 책장으로</button><h2 id="pTitle"></h2><button class="bb" id="readBtn">📖 이야기</button></div>
+ <div class="area"><div class="gridw"><div class="cw" id="cw"></div></div>
+  <div class="side"><div class="clue" id="clue"></div>
+   <div class="inrow"><input id="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="여기에 써요" aria-label="답 쓰기"><button id="okB">확인</button></div>
+   <div class="blocks" id="blocks"></div>
+   <div class="tools"><button id="del">⌫ 지우기</button><button id="hintB">💡 한 글자 보기</button><button id="sayB">🔊 뜻 듣기</button></div>
+   <div class="list" id="list"></div></div></div></section>
+<section id="story"><div class="pic" id="sPic"></div><div class="txt" id="sTxt"></div><div class="nav" id="sNav"></div></section>
 
 <div id="modal"><div class="mbox" id="mbox"></div></div>
 <canvas id="fx"></canvas>
@@ -103,9 +131,14 @@ const S={
   [.36,1.35].forEach(t=>{noise(t,1.3,.14,6000);tone(120,t,.3,'sine',.35,45)});
   [84,88,91,96,100,103,108,112].forEach((n,i)=>tone(NF(n),2.4+i*.06,.35,'sine',.07))},
  magic(){[0,4,7,11,14,19,23,26].forEach((k,i)=>tone(NF(79+k),i*.05,.4,'sine',.07))}};
-function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=rate;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
-function bindToggles(){const a=$('#sndBtn'),b=$('#vocBtn');const f=()=>{a.textContent=soundOn?'🔊 소리':'🔇 소리 꺼짐';a.classList.toggle('off',!soundOn);b.textContent=voiceOn?'🗣️ 목소리':'🤐 목소리 꺼짐';b.classList.toggle('off',!voiceOn)};
- a.onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();f()};b.onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();f();if(voiceOn)say('좋아!')};f()}
+let KOV=null;
+function pickKo(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;const sc=v=>{const n=v.name;let s=0;if(/premium|프리미엄/i.test(n))s+=60;if(/enhanced|향상/i.test(n))s+=50;if(/natural|neural|online/i.test(n))s+=45;if(/yuna|유나/i.test(n))s+=30;if(/sora|소라|jian|google|sunhi|선희|heami/i.test(n))s+=20;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;if(v.localService)s+=3;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
+try{KOV=pickKo();speechSynthesis.onvoiceschanged=()=>{KOV=pickKo()}}catch(e){}
+const clean=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[★☆⭐·•~「」『』]/g,' ').replace(/\s+/g,' ').trim();
+function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{const x=clean(t);if(!x)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(!KOV)KOV=pickKo();if(KOV)u.voice=KOV;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function bindToggles(){const a=$('#sndBtn'),b=$('#vocBtn');const f=()=>{a.innerHTML=soundOn?'🔊<span class="lbl"> 소리</span>':'🔇<span class="lbl"> 소리 꺼짐</span>';a.classList.toggle('off',!soundOn);b.innerHTML=voiceOn?'🗣️<span class="lbl"> 목소리</span>':'🤐<span class="lbl"> 목소리 꺼짐</span>';b.classList.toggle('off',!voiceOn)};
+ a.onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();f()};b.onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();f();if(voiceOn)say('목소리 켰어.')};f();addReset()}
+function addReset(){const top=$('.top');if(!top||$('#rstBtn'))return;const b=document.createElement('button');b.className='bb';b.id='rstBtn';b.innerHTML='🗑️<span class="lbl"> 기록 지우기</span>';b.onclick=()=>{S.tap();modal('<div class="e">🗑️</div><h3>처음부터 다시 할까요?</h3><p>이 놀이터에서 모은 별, 카드, 기록이 모두 지워져요.</p>',[['아니요, 그대로 둘래요',()=>{}],['네, 모두 지울래요',()=>{const k={sound:save.sound,voice:save.voice};try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){}location.reload()}]])};top.appendChild(b)}
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
 const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};addEventListener('resize',fit);fit();
 const CC=['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff70a6','#4cc9f0','#ffffff'];
@@ -114,34 +147,92 @@ function rain(n){for(let i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:-2
 function loop(){const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):0}
 function burstAt(el,n=30){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n)}
 function modal(html,btns){$('#mbox').innerHTML=html+btns.map((b,i)=>`<button class="${i?'':'main'}" data-i="${i}">${b[0]}</button>`).join('');$('#modal').classList.add('on');$('#mbox').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.tap();$('#modal').classList.remove('on');btns[+b.dataset.i][1]()}}
-const PRAISE=['딩동댕! 잘했어!','정답이야!','우와, 최고!','대단해!','멋져!','완벽해!'];
+const PRAISE=['잘했어!','맞았어, 대단한데?','우와, 정답이야!','오, 바로 맞혔네!','멋지다!','역시 잘하는구나!','좋아, 딱 맞았어!','맞아, 바로 그거야!'];
 
 const BOOKS=[
- {t:'토끼의 생일 파티',e:'🐰',c:'#ff70a6',p:[['토끼','🐰','오늘은 토끼의 생일이에요.'],['케이크','🎂','엄마가 커다란 케이크를 만들었어요.'],['풍선','🎈','알록달록 풍선이 방 안을 가득 채웠어요.'],['친구','🐻','곰 친구가 제일 먼저 놀러 왔어요.'],['고양이','🐱','고양이는 노래를 흥얼거리며 들어왔어요.'],['선물','🎁','친구들이 예쁜 선물을 건넸어요.'],['딸기','🍓','케이크 위에 빨간 딸기를 올렸어요.'],['촛불','🕯️','후~ 하고 촛불을 껐어요.'],['노래','🎵','다 함께 생일 노래를 불렀어요.'],['사진','📸','찰칵! 행복한 사진을 찍었어요. 끝.']]},
- {t:'바닷속 모험',e:'🐳',c:'#3a86ff',p:[['바다','🌊','반짝이는 바다로 모험을 떠나요.'],['물고기','🐟','작은 물고기가 길을 안내했어요.'],['조개','🐚','모래 위에서 조개가 입을 벌렸어요.'],['문어','🐙','문어는 여덟 개의 다리로 손을 흔들었어요.'],['해파리','🪼','말랑말랑 해파리가 둥실둥실 떠 있었어요.'],['거북이','🐢','느릿느릿 거북이가 등에 태워 주었어요.'],['상어','🦈','앗, 상어다! 모두 바위 뒤로 숨었어요.'],['고래','🐳','커다란 고래가 상어를 쫓아 주었어요.'],['보물','💎','바위 틈에서 반짝이는 보물을 찾았어요.'],['무지개','🌈','바다 위로 무지개가 떴어요. 끝.']]},
- {t:'숲속 겨울 이야기',e:'⛄',c:'#2a9d8f',p:[['눈사람','⛄','하얀 눈이 펑펑 와서 눈사람을 만들었어요.'],['목도리','🧣','눈사람에게 따뜻한 목도리를 둘러 주었어요.'],['장갑','🧤','손이 시려서 장갑을 꼈어요.'],['썰매','🛷','언덕 위에서 썰매를 탔어요. 슝!'],['다람쥐','🐿️','나무 위에서 다람쥐가 고개를 내밀었어요.'],['도토리','🌰','다람쥐는 도토리를 꼭 안고 있었어요.'],['부엉이','🦉','밤이 되자 부엉이가 부엉부엉 울었어요.'],['오두막','🛖','따뜻한 오두막으로 들어갔어요.'],['눈꽃','❄️','창문에 예쁜 눈꽃이 피었어요.'],['별빛','✨','별빛을 보며 스르르 잠이 들었어요. 끝.']]}];
-const POOL=['가','나','다','라','마','바','사','아','자','차','카','타','파','하','고','노','도','로','모','보','소','오','조','토','기','니','디','리','미','비','시','이','지','구','누','두','루','무','부','수','우','주','개','래','새','배','물','불','달','별','꽃','눈','손','발','공','방','강','산','선','친','풍','촛','썰','장','곰','문','상','해','보','무'];
-save.open=save.open||{};
-function renderBooks(){$('#books').innerHTML=BOOKS.map((b,i)=>{const n=(save.open[i]||0);return`<button class="card book" data-b="${i}" style="--c:${b.c}"><span class="e">${b.e}</span><h2>${b.t}</h2><span>${n>=10?'📖 다 읽었어요!':`${n} / 10쪽 열림`}</span><span class="p"><i style="width:${n*10}%"></i></span></button>`}).join('')}
-$('#books').onclick=e=>{const b=e.target.closest('[data-b]');if(b){S.magic();openBook(+b.dataset.b)}};
+{t:'숲속 마을 사계절',e:'🌲',c:'#2f9e44',ch:[
+ {n:'봄',e:'🌸🦋',w:[['봄비','봄에 내리는 비'],['비옷','비가 올 때 입는 옷'],['옷걸이','옷을 걸어 두는 물건'],['이슬','이른 아침 풀잎에 맺힌 작은 물방울'],['개나리','봄에 피는 노란 꽃'],['나비','꽃 사이를 팔랑팔랑 날아다니는 곤충']],
+  s:'봄비가 보슬보슬 내리는 아침, 다람이는 노란 비옷을 입고 밖으로 나갔어요. 풀잎마다 이슬이 반짝이고, 개나리 위에는 나비 한 마리가 살포시 앉아 있었어요. 집에 돌아온 다람이는 젖은 비옷을 옷걸이에 걸었어요.'},
+ {n:'여름',e:'🍉☀️',w:[['수박','겉은 초록 줄무늬, 속은 빨간 여름 과일'],['박수','기쁠 때 두 손바닥을 마주 치는 것'],['수영장','헤엄칠 수 있게 물을 채워 만든 곳'],['장마','여름에 여러 날 계속 내리는 비'],['마당','집 앞에 있는 평평한 빈 땅'],['당근','토끼가 좋아하는 주황색 채소']],
+  s:'길었던 장마가 끝나고 해가 쨍쨍 났어요. 친구들은 수영장에서 첨벙첨벙 놀다가 마당에 모여 시원한 수박을 먹었어요. 토끼가 당근 주스를 가져오자 모두 박수를 쳤어요.'},
+ {n:'가을',e:'🍁🎨',w:[['단풍','가을에 빨갛고 노랗게 물든 나뭇잎'],['풍선','입으로 바람을 불어 넣어 부풀리는 장난감'],['선물','고마운 마음을 담아 주는 물건'],['물감','그림에 색을 칠할 때 쓰는 재료'],['감나무','가을에 주황색 열매가 주렁주렁 달리는 나무'],['무지개','비가 그친 뒤 하늘에 뜨는 일곱 빛깔 띠']],
+  s:'산에 울긋불긋 단풍이 들었어요. 다람이는 물감으로 감나무를 그려서 할머니께 선물했어요. 할머니는 고맙다며 빨간 풍선을 주셨고, 하늘에는 무지개가 걸려 있었어요.'},
+ {n:'겨울',e:'⛄🛷',w:[['눈사람','눈을 굴리고 뭉쳐서 만든 사람 모양'],['사람','생각하고 말을 하며 살아가는 우리'],['눈썰매','눈 덮인 언덕에서 타고 미끄러지는 놀이 기구'],['매듭','끈이나 실을 묶어서 생긴 마디'],['겨울잠','곰이나 개구리가 추운 동안 깊이 자는 잠'],['잠꾸러기','잠이 아주 많은 사람']],
+  s:'하얀 눈이 펑펑 내린 날, 다람이는 친구들과 눈사람을 만들고 눈썰매를 탔어요. 목도리 매듭을 꼭 묶은 눈사람은 진짜 사람 같았어요. 그런데 곰 아저씨는 겨울잠을 자느라 코만 드르렁! 정말 잠꾸러기예요. 끝.'}]},
+{t:'꼬마 곰의 우주 탐험',e:'🚀',c:'#4c6ef5',ch:[
+ {n:'출발',e:'🐻🚀',w:[['우주선','우주를 날아다니는 탈것'],['우주인','우주로 나가는 비행사'],['인사','만나거나 헤어질 때 예의를 나타내는 말이나 행동'],['사다리','높은 곳에 오를 때 딛고 올라가는 기구'],['다리미','옷의 구김을 반듯하게 펴는 도구'],['선장','배나 우주선을 이끄는 우두머리']],
+  s:'우주 탐험대의 선장은 꼬마 곰 보리예요. 보리는 사다리를 타고 우주선에 올라 친구들에게 씩씩하게 인사했어요. "우주인 여러분, 출발합니다!" 다리미로 반듯하게 편 우주복이 반짝였어요.'},
+ {n:'달',e:'🌙🔭',w:[['보름달','음력 15일 밤에 뜨는 둥근 달'],['초승달','눈썹처럼 가늘게 보이는 달'],['달님','달을 친근하게 부르는 말'],['승리','싸움이나 경기에서 이기는 것'],['리듬','소리의 길고 짧음이 되풀이되는 흐름'],['망원경','멀리 있는 것을 크게 보는 기구']],
+  s:'망원경으로 보니 가느다란 초승달이 점점 보름달로 바뀌었어요. 보리는 달님 위에 깃발을 꽂고 신나는 리듬에 맞춰 춤을 췄어요. "첫 번째 승리다!"'},
+ {n:'별',e:'✨🦕',w:[['별자리','별들을 이어 동물이나 물건 이름을 붙인 것'],['자석','쇠붙이를 끌어당기는 물체'],['석류','붉은 알갱이가 가득 들어 있는 과일'],['북극성','북쪽 하늘에서 거의 움직이지 않는 별'],['성공','하려던 일을 잘 해내는 것'],['공룡','아주 옛날에 살았던 커다란 동물']],
+  s:'밤하늘에 별자리가 반짝였어요. 북극성을 따라가니 공룡 모양 별자리도 보였어요. 우주선 문이 고장 났지만 자석으로 고치는 데 성공했어요. 간식으로는 새콤달콤 석류를 나눠 먹었지요.'},
+ {n:'귀환',e:'🌍🎉',w:[['지구','우리가 사는 둥근 별'],['구름','하늘에 떠 있는 작은 물방울 덩어리'],['구조대','위험에 빠진 사람을 구해 주는 사람들'],['대장','무리를 앞에서 이끄는 사람'],['장난감','아이들이 가지고 노는 물건'],['감동','마음이 크게 움직이는 느낌']],
+  s:'구름을 뚫고 지구로 돌아오자 구조대 아저씨들이 손을 흔들었어요. 대장 보리는 우주에서 주운 돌로 만든 장난감을 친구들에게 나눠 주었어요. 모두 가슴이 벅찬 감동의 하루였어요. 끝.'}]},
+{t:'꼬마 요리사 해님이',e:'🍳',c:'#f08c00',ch:[
+ {n:'장보기',e:'🧺🥬',w:[['시장','여러 가지 물건을 사고파는 곳'],['장바구니','장을 볼 때 물건을 담는 바구니'],['구경','재미있는 것을 눈으로 보는 것'],['경찰','사람들을 지키고 질서를 지키는 사람'],['찰흙','만들기 할 때 쓰는 끈끈한 흙'],['시금치','잎이 넓은 초록색 채소']],
+  s:'꼬마 요리사 해님이는 장바구니를 들고 시장에 갔어요. 싱싱한 시금치도 사고, 경찰 아저씨에게 길도 물어보았어요. 시장 구경은 찰흙 놀이만큼이나 재미있었어요.'},
+ {n:'재료',e:'🧅🥚',w:[['양파','자르면 눈물이 나는 동그란 채소'],['파도','바다에서 출렁이며 밀려오는 물결'],['도마','칼질을 할 때 밑에 받치는 판'],['마늘','냄새가 강하고 하얀 쪽으로 된 양념 채소'],['달걀','닭이 낳은 알'],['소금','짠맛을 내는 하얀 가루']],
+  s:'해님이는 도마 위에 양파와 마늘을 올려놓고 조심조심 썰었어요. 양파 때문에 눈물이 파도처럼 쏟아졌지요! 달걀을 톡 깨고 소금을 솔솔 뿌렸어요.'},
+ {n:'요리',e:'🍲🔥',w:[['지글지글','기름에 음식이 익을 때 나는 소리'],['보글보글','찌개가 끓을 때 나는 소리'],['냄비','음식을 끓이는 그릇'],['비빔밥','여러 나물을 넣고 비벼 먹는 밥'],['밥상','밥과 반찬을 차려 놓는 상'],['프라이팬','기름을 두르고 음식을 부치는 납작한 냄비']],
+  s:'프라이팬에서는 지글지글, 냄비에서는 보글보글! 해님이는 알록달록 비빔밥을 만들어 밥상에 올렸어요.'},
+ {n:'잔치',e:'🎂🎊',w:[['잔치','기쁜 일이 있을 때 음식을 차리고 여럿이 즐기는 일'],['치즈','우유로 만든 노랗고 고소한 음식'],['가족','한집에 함께 사는 엄마, 아빠, 형제'],['손님','다른 곳에서 찾아온 사람'],['설거지','먹고 난 그릇을 씻는 일'],['지붕','집 꼭대기를 덮는 부분']],
+  s:'드디어 잔치가 열렸어요! 가족과 손님들이 모여 맛있게 먹고, 치즈 케이크로 마무리했어요. 해님이는 설거지까지 깨끗이 해냈어요. 지붕 위로 별이 반짝였어요. 끝.'}]}];
+const DECOYS='가나다라마바사아자차카타파하고노도로모보소오조토구누두루무부수우주추기니디리미비시이지치강눈달물불산손입집책꽃별공봉방장정동성명'.split('');
+
+save.done=save.done||{};
+const key=(b,c)=>b+'-'+c;
+function rng(seed){let h=seed>>>0;return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+// 가로세로 퍼즐 만들기: 겹치는 글자로 최대한 엮고, 안 되면 떨어진 곳에 놓기
+function build(words,seed){const rnd=rng(seed);let best=null;
+ for(let at=0;at<80;at++){const ws=words.map((w,i)=>({w:w[0],d:w[1],i})).sort((a,b)=>b.w.length-a.w.length+(rnd()-.5)*1.5);const cells=new Map();const placed=[];
+  const get=(x,y)=>cells.get(x+','+y);
+  const can=(w,x,y,dir)=>{let cross=0;for(let k=0;k<w.length;k++){const X=x+(dir?0:k),Y=y+(dir?k:0);const c=get(X,Y);if(c){if(c.ch!==w[k]||c[dir?'d':'a'])return -1;cross++}else{const n1=dir?get(X-1,Y):get(X,Y-1),n2=dir?get(X+1,Y):get(X,Y+1);if(n1||n2)return -1}}
+   const bx=x-(dir?0:1),by=y-(dir?1:0),ax=x+(dir?0:w.length),ay=y+(dir?w.length:0);if(get(bx,by)||get(ax,ay))return -1;return cross};
+  const put=(o,x,y,dir)=>{o.x=x;o.y=y;o.dir=dir;placed.push(o);for(let k=0;k<o.w.length;k++){const X=x+(dir?0:k),Y=y+(dir?k:0);const c=get(X,Y)||{ch:o.w[k]};c[dir?'d':'a']=o.i+1;cells.set(X+','+Y,c)}};
+  put(ws[0],0,0,0);let total=0;
+  for(const o of ws.slice(1)){let opts=[];for(const p of placed)for(let a=0;a<p.w.length;a++)for(let b=0;b<o.w.length;b++){if(p.w[a]!==o.w[b])continue;const dir=p.dir?0:1;const px=p.x+(p.dir?0:a),py=p.y+(p.dir?a:0);const x=px-(dir?0:b),y=py-(dir?b:0);const c=can(o.w,x,y,dir);if(c>0)opts.push([c,x,y,dir])}
+   if(opts.length){opts.sort((A,B)=>B[0]-A[0]);const top=opts.filter(q=>q[0]===opts[0][0]);const q=top[Math.floor(rnd()*top.length)];put(o,q[1],q[2],q[3]);total+=q[0]}
+   else{// 떨어진 곳
+    const xs=[...cells.keys()].map(k=>k.split(',').map(Number));let done=false;for(let r=0;r<12&&!done;r++)for(const dir of[0,1]){const cand=[];for(let y=-r-2;y<=r+8;y++)for(let x=-r-2;x<=r+8;x++)if(can(o.w,x,y,dir)===0)cand.push([x,y]);if(cand.length){cand.sort((A,B)=>(Math.abs(A[0])+Math.abs(A[1]))-(Math.abs(B[0])+Math.abs(B[1])));put(o,cand[0][0],cand[0][1],dir);done=true;break}}}}
+  const ks=[...cells.keys()].map(k=>k.split(',').map(Number));const minx=Math.min(...ks.map(a=>a[0])),maxx=Math.max(...ks.map(a=>a[0])),miny=Math.min(...ks.map(a=>a[1])),maxy=Math.max(...ks.map(a=>a[1]));
+  const W=maxx-minx+1,H=maxy-miny+1;const score=total*10-Math.max(W,H)*3-W*H*.1;
+  if(!best||score>best.score)best={score,W,H,placed:placed.map(o=>({...o,x:o.x-minx,y:o.y-miny}))}}
+ return best}
+function renderBooks(){$('#books').innerHTML=BOOKS.map((b,bi)=>`<div class="card book" style="--c:${b.c}"><div class="hd"><span class="e">${b.e}</span><div><h2>${b.t}</h2><small style="color:#b48a9e">${b.ch.filter((_,ci)=>save.done[key(bi,ci)]).length} / ${b.ch.length}장 완성</small></div></div><div class="chs">${b.ch.map((c,ci)=>{const d=save.done[key(bi,ci)],lock=ci>0&&!save.done[key(bi,ci-1)]&&!d;return`<button data-b="${bi}" data-c="${ci}" class="${d?'done':''}${lock?' lock':''}">${lock?'🔒':c.e} ${ci+1}장 ${c.n}<small>${d?'✅ 이야기 열림':`낱말 ${c.w.length}개`}</small></button>`}).join('')}</div></div>`).join('')}
+$('#books').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.classList.contains('lock')){S.wrong();say('앞 장을 먼저 풀어 보자.');return}S.magic();open(+b.dataset.b,+b.dataset.c)};
 let G=null;
-function openBook(i){const n=Math.min(save.open[i]||0,9);G={i,pg:n,view:n};$('#play').classList.add('on');document.body.style.overflow='hidden';$('#pTitle').textContent=`${BOOKS[i].e} ${BOOKS[i].t}`;show()}
-function close(){$('#play').classList.remove('on');document.body.style.overflow='';G=null;try{speechSynthesis.cancel()}catch(e){}renderBooks()}
+function open(bi,ci){const ch=BOOKS[bi].ch[ci];const L=build(ch.w,bi*100+ci*7+3);
+ // 번호 매기기
+ const starts=new Map();L.placed.slice().sort((a,b)=>a.y-b.y||a.x-b.x).forEach(o=>{const k=o.x+','+o.y;if(!starts.has(k))starts.set(k,starts.size+1);o.no=starts.get(k)});
+ G={bi,ci,ch,L,solved:new Set(),cur:null,hints:0,fill:new Map()};$('#play').classList.add('on');document.body.style.overflow='hidden';$('#pTitle').textContent=`${BOOKS[bi].e} ${ci+1}장 · ${ch.n}`;
+ drawGrid();renderList();sel(L.placed.slice().sort((a,b)=>a.no-b.no)[0]);say(`${ch.n} 장 낱말 퍼즐이야. 뜻을 잘 읽고 풀어 봐.`)}
+function drawGrid(){const L=G.L;const cw=$('#cw');const land=innerWidth>innerHeight;const availW=land?(innerWidth-36)*.5:innerWidth-24,availH=land?innerHeight-80:innerHeight*.45;const gw=Math.min(availW,availH*L.W/L.H,L.W*72);cw.style.setProperty('--gw',gw+'px');cw.style.setProperty('--fs',Math.floor(gw/L.W*.5)+'px');cw.style.gridTemplateColumns=`repeat(${L.W},minmax(0,1fr))`;
+ const map=new Map();L.placed.forEach(o=>{for(let k=0;k<o.w.length;k++){const x=o.x+(o.dir?0:k),y=o.y+(o.dir?k:0);const m=map.get(x+','+y)||{ch:o.w[k],ws:[]};m.ws.push(o.i);map.set(x+','+y,m)}});G.map=map;
+ let h='';for(let y=0;y<L.H;y++)for(let x=0;x<L.W;x++){const m=map.get(x+','+y);if(!m){h+='<div class="c x"></div>';continue}const no=L.placed.find(o=>o.x===x&&o.y===y);const f=G.fill.get(x+','+y)||'';h+=`<div class="c${f?' ok':''}" data-xy="${x},${y}">${no?`<i>${no.no}</i>`:''}${f}</div>`}cw.innerHTML=h;hl()}
+function hl(){$$('#cw .c').forEach(c=>c.classList.remove('hl','cur'));if(!G.cur)return;const o=G.cur;for(let k=0;k<o.w.length;k++){const x=o.x+(o.dir?0:k),y=o.y+(o.dir?k:0);const el=$(`#cw [data-xy="${x},${y}"]`);if(el)el.classList.add(k===0?'cur':'hl')}}
+function sel(o){if(!o)return;G.cur=o;$('#clue').innerHTML=`<b>${o.no}번 ${o.dir?'세로':'가로'}</b> (${o.w.length}글자)<br>${o.d}`;$('#inp').value='';hl();renderList();blocks();if(G.solved.has(o.i)){$('#clue').innerHTML+=' ✅'}}
+function blocks(){const o=G.cur;const pool=SH(DECOYS.filter(c=>!o.w.includes(c))).slice(0,Math.max(4,8-o.w.length));$('#blocks').innerHTML=SH([...o.w.split(''),...pool]).map(c=>`<button data-k="${c}">${c}</button>`).join('')}
+function renderList(){const L=G.L;const grp=d=>L.placed.filter(o=>o.dir===d).sort((a,b)=>a.no-b.no).map(o=>`<div data-i="${o.i}" class="${G.solved.has(o.i)?'ok':''}${G.cur===o?' cur':''}">${o.no}. ${o.d} (${o.w.length})</div>`).join('');$('#list').innerHTML=`<h4>➡️ 가로</h4>${grp(0)}<h4>⬇️ 세로</h4>${grp(1)}`}
+$('#list').onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;S.tap();sel(G.L.placed.find(o=>o.i===+d.dataset.i))};
+$('#cw').onclick=e=>{const c=e.target.closest('[data-xy]');if(!c)return;const m=G.map.get(c.dataset.xy);let opts=G.L.placed.filter(o=>m.ws.includes(o.i));if(opts.length>1&&opts.includes(G.cur))opts=opts.filter(o=>o!==G.cur);const un=opts.filter(o=>!G.solved.has(o.i));S.tap();sel(un[0]||opts[0])};
+$('#blocks').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.tap();$('#inp').value+=b.dataset.k};
+$('#del').onclick=()=>{S.tap();$('#inp').value=[...$('#inp').value].slice(0,-1).join('')};
+$('#sayB').onclick=()=>{if(G&&G.cur)say(G.cur.d)};
+$('#hintB').onclick=()=>{const o=G.cur;if(!o||G.solved.has(o.i))return;const v=[...$('#inp').value];let k=0;while(k<v.length&&v[k]===o.w[k])k++;if(k>=o.w.length)return;G.hints++;$('#inp').value=o.w.slice(0,k+1);S.twinkle();say(`${k+1}번째 글자는 ${o.w[k]}.`)};
+function check(){const o=G.cur;if(!o)return;const v=$('#inp').value.trim().replace(/\s/g,'');if(!v)return;if(G.solved.has(o.i)){S.tap();return}
+ if(v===o.w){G.solved.add(o.i);for(let k=0;k<o.w.length;k++){const x=o.x+(o.dir?0:k),y=o.y+(o.dir?k:0);G.fill.set(x+','+y,o.w[k])}S.correct();drawGrid();burstAt($(`#cw [data-xy="${o.x},${o.y}"]`),26);say(P(PRAISE)+' '+o.w+'.');renderList();
+  if(G.solved.size===G.L.placed.length){setTimeout(win,900);return}
+  const nx=G.L.placed.slice().sort((a,b)=>a.no-b.no).find(p=>!G.solved.has(p.i));setTimeout(()=>sel(nx),700)}
+ else{S.wrong();const i=$('#inp');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');say(v.length!==o.w.length?`${o.w.length}글자 낱말이야. 다시 생각해 볼까?`:'아쉬워. 뜻을 한 번 더 읽어 볼까?')}}
+$('#okB').onclick=check;$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check()}});
+function win(){save.done[key(G.bi,G.ci)]=1;persist();S.fanfare();rain(200);story(G.bi,G.ci,true)}
+function story(bi,ci,fresh){const ch=BOOKS[bi].ch[ci];let t=ch.s;ch.w.forEach(([w])=>{t=t.split(w).join(`<b>${w}</b>`)});$('#sPic').textContent=ch.e;$('#sTxt').innerHTML=t;$('#story').classList.add('on');setTimeout(()=>say(ch.s,.95),fresh?600:200);
+ const nextOk=ci<BOOKS[bi].ch.length-1;$('#sNav').innerHTML=`${nextOk?'<button class="main" data-n="next">다음 장 풀기 ▶</button>':''}<button data-n="again">🔊 다시 듣기</button><button data-n="shelf">📚 책장으로</button>`;
+ $('#sNav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;S.tap();if(b.dataset.n==='again'){say(ch.s,.95);return}$('#story').classList.remove('on');try{speechSynthesis.cancel()}catch(_){}if(b.dataset.n==='next')open(bi,ci+1);else close()}}
+$('#readBtn').onclick=()=>{if(!G)return;if(!save.done[key(G.bi,G.ci)]){S.wrong();say('퍼즐을 다 풀면 이야기가 열려.');return}story(G.bi,G.ci)};
+function close(){$('#play').classList.remove('on');$('#story').classList.remove('on');document.body.style.overflow='';G=null;renderBooks()}
 $('#back').onclick=()=>{S.tap();close()};
-const opened=()=>save.open[G.i]||0;
-function show(){const b=BOOKS[G.i],v=G.view,p=b.p[v],isOpen=v<opened();
- $('#page').innerHTML=`<div class="pn">${v+1}쪽</div><div class="pic${isOpen?'':' lock'}">${p[1]}</div><div class="txt">${isOpen?p[2]:'🔒 낱말을 맞히면 이 쪽이 열려요!'}</div><div class="dots">${b.p.map((_,j)=>`<i class="${j<opened()?'on':''}"></i>`).join('')}</div><div class="nav"><button id="pv" ${v?'':'disabled'}>◀ 앞 쪽</button>${isOpen?'<button id="rd">🔊 읽어 줘</button>':''}<button id="nv" ${v<opened()&&v<9?'':'disabled'}>뒤 쪽 ▶</button></div>`;
- $('#pv').onclick=()=>{G.view--;S.tap();show()};$('#nv').onclick=()=>{G.view++;S.tap();show()};if(isOpen)$('#rd').onclick=()=>say(p[2],.9);
- if(isOpen){$('#puz').innerHTML=opened()>=10?'<div class="q">📖</div><div style="font-size:26px;text-align:center">이 책을 다 열었어요!<br>앞 쪽부터 다시 읽어 볼까요?</div>':`<div style="font-size:22px">다음 쪽을 열어 볼까요?</div><button class="bb" id="go" style="min-height:64px;font-size:24px;padding:0 26px;background:var(--acc);color:#fff;box-shadow:0 5px 0 #a3204f">퍼즐 풀기 🧩</button>`;const go=$('#go');if(go)go.onclick=()=>{G.view=opened();S.magic();show()};return}
- const w=[...p[0]];const extra=SH(POOL.filter(x=>!w.includes(x))).slice(0,w.length<=2?2:3);G.word=w;G.fill=[];G.blocks=SH([...w,...extra]);
- $('#puz').innerHTML=`<div class="q">${p[1]}</div><div class="slots">${w.map(()=>'<i></i>').join('')}</div><div class="blocks">${G.blocks.map((s,j)=>`<button data-j="${j}">${s}</button>`).join('')}</div><div class="nav"><button id="hint">💡 힌트 듣기</button><button id="undo">↩️ 지우기</button></div>`;
- $('#hint').onclick=()=>say(p[0],.8);$('#undo').onclick=()=>{G.fill=[];$$('.blocks button').forEach(x=>x.classList.remove('used'));drawSlots();S.tap()};setTimeout(()=>say('그림을 보고 낱말을 만들어 볼까?'),300)}
-function drawSlots(){$$('.slots i').forEach((x,j)=>{x.textContent=G.fill[j]?G.fill[j][0]:'';x.classList.toggle('f',!!G.fill[j])})}
-$('#puz').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||!G||!G.word||b.classList.contains('used'))return;const s=G.blocks[+b.dataset.j];const k=G.fill.length;
- if(s!==G.word[k]){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');S.wrong();return}
- G.fill.push([s,b]);b.classList.add('used');S.coin();drawSlots();
- if(G.fill.length===G.word.length){const i=G.i;save.open[i]=Math.max(opened(),G.view+1);persist();G.word=null;S.correct();burstAt($('.slots'),40);setTimeout(()=>say(BOOKS[i].p[G.view][0]+'! 정답!'),200);
-  setTimeout(()=>{show();setTimeout(()=>say(BOOKS[i].p[G.view][2],.9),500);if(opened()>=10){S.fanfare();rain(200);setTimeout(()=>modal(`<div class="e">${BOOKS[i].e}📖</div><h3>「${BOOKS[i].t}」 완성!</h3><p>낱말 10개를 모두 맞혀서 동화책이 다 열렸어요!</p>`,[['처음부터 읽기 📖',()=>{G.view=0;show()}],['다른 책 고르기',close]]),2500)}},1100)}});
+addEventListener('resize',()=>{if(G)drawGrid()});
 bindToggles();renderBooks();
 
 }

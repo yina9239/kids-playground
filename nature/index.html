@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
-<title>동물·식물 도감</title>
-<meta name="description" content="퀴즈를 맞히면 카드가 열리는 동물 식물 도감">
+<title>동물·식물·곤충 도감</title>
+<meta name="description" content="퀴즈를 맞히면 카드가 열리는 동물 식물 곤충 도감">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -16,6 +16,7 @@ html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:18px/1.45 'Jua','Apple SD Gothic Neo',sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
+[hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2px}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
@@ -26,6 +27,8 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
 .top h1 span{color:var(--acc)}
 .bb{background:#fff;border-radius:16px;min-height:48px;padding:0 14px;font-size:18px;box-shadow:0 4px 0 var(--line);display:inline-flex;align-items:center;text-decoration:none;color:inherit;flex:none}
 .bb.off{opacity:.45}
+@media (max-width:700px){.top{gap:6px;padding:10px 12px 6px}.top h1{flex-basis:100%;font-size:clamp(26px,7.5vw,34px)}.bb{min-height:42px;padding:0 10px;font-size:16px;border-radius:14px}.bb .lbl{display:none}}
+@media (max-height:500px) and (orientation:landscape){.top{padding:6px 12px 4px}.top h1{font-size:26px}.bb{min-height:40px;font-size:15px}.bb .lbl{display:none}}
 .wrap{max-width:1100px;margin:0 auto;padding:6px max(4vw,14px) 40px}
 .card{background:#fff;border-radius:24px;box-shadow:0 7px 0 var(--line)}
 #modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#2b2d42cc;padding:16px}
@@ -50,6 +53,7 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
 .cd{background:#fff;border-radius:18px;padding:10px 6px;text-align:center;box-shadow:0 4px 0 #0001;display:grid;gap:2px;justify-items:center}
 .cd .e{font-size:44px;line-height:1.1}.cd b{font-weight:400;font-size:17px}
 .cd.no{background:#e9ecef}.cd.no .e{filter:brightness(0);opacity:.18}
+.svgi{display:inline-block;width:1em;height:1em;vertical-align:-.1em}.svgi svg{width:100%;height:100%;display:block}
 .go{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .big{min-height:64px;border-radius:20px;padding:0 26px;background:var(--acc);color:#fff;font-size:24px;box-shadow:0 5px 0 #237032}
 #play{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:radial-gradient(circle at 50% 30%,#fff,#d3f9d8)}
@@ -65,9 +69,9 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
 .qc{position:absolute;top:18px;right:18px;font-size:20px}
 .fact{font-size:20px;max-width:520px;text-align:center;line-height:1.5}
 </style>
-<header class="top"><h1>🐾 동물·식물 <span>도감</span></h1><a class="bb" href="../#eco">🏠 놀이터</a><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button></header>
+<header class="top"><h1>🐾 자연 <span>도감</span></h1><a class="bb" href="../">🏠 놀이터</a><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button></header>
 <main class="wrap"><div class="card" style="padding:16px 20px">퀴즈를 맞히면 도감 카드가 하나씩 열려요. 카드를 누르면 재미있는 이야기를 들려줘요! 🔍</div>
-<div class="tabs" id="tabs"><button data-t="a" class="on">🦁 동물</button><button data-t="p">🌻 식물</button><span class="prog" id="prog"></span></div>
+<div class="tabs" id="tabs"><button data-t="a" class="on">🦁 동물</button><button data-t="p">🌻 식물</button><button data-t="i">🐞 곤충</button><span class="prog" id="prog"></span></div>
 <div class="go"><button class="big" id="goBtn">🔍 탐험하러 가기 (5문제)</button></div>
 <div class="grid" id="grid"></div></main>
 <section id="play"><button class="bb" id="back">← 그만하기</button><div class="qc" id="qc"></div><div class="qe" id="qe"></div><div class="qn" id="qn"></div><div class="qq" id="qq"></div><div class="ch" id="ch"></div><div class="fact" id="fact"></div></section>
@@ -102,9 +106,14 @@ const S={
   [.36,1.35].forEach(t=>{noise(t,1.3,.14,6000);tone(120,t,.3,'sine',.35,45)});
   [84,88,91,96,100,103,108,112].forEach((n,i)=>tone(NF(n),2.4+i*.06,.35,'sine',.07))},
  magic(){[0,4,7,11,14,19,23,26].forEach((k,i)=>tone(NF(79+k),i*.05,.4,'sine',.07))}};
-function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=rate;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
-function bindToggles(){const a=$('#sndBtn'),b=$('#vocBtn');const f=()=>{a.textContent=soundOn?'🔊 소리':'🔇 소리 꺼짐';a.classList.toggle('off',!soundOn);b.textContent=voiceOn?'🗣️ 목소리':'🤐 목소리 꺼짐';b.classList.toggle('off',!voiceOn)};
- a.onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();f()};b.onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();f();if(voiceOn)say('좋아!')};f()}
+let KOV=null;
+function pickKo(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;const sc=v=>{const n=v.name;let s=0;if(/premium|프리미엄/i.test(n))s+=60;if(/enhanced|향상/i.test(n))s+=50;if(/natural|neural|online/i.test(n))s+=45;if(/yuna|유나/i.test(n))s+=30;if(/sora|소라|jian|google|sunhi|선희|heami/i.test(n))s+=20;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;if(v.localService)s+=3;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
+try{KOV=pickKo();speechSynthesis.onvoiceschanged=()=>{KOV=pickKo()}}catch(e){}
+const clean=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[★☆⭐·•~「」『』]/g,' ').replace(/\s+/g,' ').trim();
+function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{const x=clean(t);if(!x)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(!KOV)KOV=pickKo();if(KOV)u.voice=KOV;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function bindToggles(){const a=$('#sndBtn'),b=$('#vocBtn');const f=()=>{a.innerHTML=soundOn?'🔊<span class="lbl"> 소리</span>':'🔇<span class="lbl"> 소리 꺼짐</span>';a.classList.toggle('off',!soundOn);b.innerHTML=voiceOn?'🗣️<span class="lbl"> 목소리</span>':'🤐<span class="lbl"> 목소리 꺼짐</span>';b.classList.toggle('off',!voiceOn)};
+ a.onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();f()};b.onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();f();if(voiceOn)say('목소리 켰어.')};f();addReset()}
+function addReset(){const top=$('.top');if(!top||$('#rstBtn'))return;const b=document.createElement('button');b.className='bb';b.id='rstBtn';b.innerHTML='🗑️<span class="lbl"> 기록 지우기</span>';b.onclick=()=>{S.tap();modal('<div class="e">🗑️</div><h3>처음부터 다시 할까요?</h3><p>이 놀이터에서 모은 별, 카드, 기록이 모두 지워져요.</p>',[['아니요, 그대로 둘래요',()=>{}],['네, 모두 지울래요',()=>{const k={sound:save.sound,voice:save.voice};try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){}location.reload()}]])};top.appendChild(b)}
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
 const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};addEventListener('resize',fit);fit();
 const CC=['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff70a6','#4cc9f0','#ffffff'];
@@ -113,7 +122,7 @@ function rain(n){for(let i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:-2
 function loop(){const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):0}
 function burstAt(el,n=30){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n)}
 function modal(html,btns){$('#mbox').innerHTML=html+btns.map((b,i)=>`<button class="${i?'':'main'}" data-i="${i}">${b[0]}</button>`).join('');$('#modal').classList.add('on');$('#mbox').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.tap();$('#modal').classList.remove('on');btns[+b.dataset.i][1]()}}
-const PRAISE=['딩동댕! 잘했어!','정답이야!','우와, 최고!','대단해!','멋져!','완벽해!'];
+const PRAISE=['잘했어!','맞았어, 대단한데?','우와, 정답이야!','오, 바로 맞혔네!','멋지다!','역시 잘하는구나!','좋아, 딱 맞았어!','맞아, 바로 그거야!'];
 
 // animals: emoji, name, home, food, birth, fact
 const HOME={land:['🌳','땅·숲'],water:['🌊','물속'],sky:['☁️','하늘'],ice:['🧊','추운 곳']};
@@ -123,26 +132,62 @@ const A=[['🦁','사자','land','meat','baby','수컷 사자는 갈기가 있�
 const SEASON={spring:['🌸','봄'],summer:['☀️','여름'],fall:['🍂','가을'],winter:['⛄','겨울']};
 const KIND={flower:['🌼','꽃'],tree:['🌳','나무'],veg:['🥕','채소'],fruit:['🍎','과일']};
 const PL=[['🌷','튤립','spring','flower','알뿌리에서 싹이 나는 봄꽃이에요.'],['🌸','벚꽃','spring','tree','봄에 하얀 분홍 꽃잎이 눈처럼 날려요.'],['🌼','개나리','spring','flower','봄에 노란 꽃이 잎보다 먼저 피어요.'],['🍓','딸기','spring','fruit','씨가 열매 바깥에 붙어 있어요.'],['🌻','해바라기','summer','flower','어린 해바라기는 해를 따라 고개를 돌려요.'],['🍉','수박','summer','fruit','90%가 물이라서 여름에 시원해요.'],['🌽','옥수수','summer','veg','수염 하나가 알갱이 하나와 이어져 있어요.'],['🍅','토마토','summer','veg','빨갛게 익을수록 더 달콤해요.'],['🍁','단풍나무','fall','tree','가을이 되면 잎이 빨갛게 물들어요.'],['🍎','사과','fall','fruit','가을에 빨갛게 익어요.'],['🌰','밤나무','fall','tree','가시 송이 안에 밤이 들어 있어요.'],['🎃','호박','fall','veg','커다란 호박은 아주 무거워요.'],['🎄','소나무','winter','tree','겨울에도 잎이 초록색이에요.'],['🍊','귤','winter','fruit','겨울에 맛있는 새콤달콤 과일이에요.'],['🥬','배추','winter','veg','김장할 때 김치를 담가요.'],['🌺','동백꽃','winter','flower','추운 겨울에 빨갛게 피어요.']];
-save.a=save.a||[];save.p=save.p||[];let tab='a';
-function list(){return tab==='a'?A:PL}
-function renderGrid(){const L=list(),got=save[tab];$('#prog').textContent=`📖 ${got.length} / ${L.length}`;$('#grid').innerHTML=L.map((x,i)=>{const o=got.includes(i);return`<button class="cd${o?'':' no'}" data-i="${i}"><span class="e">${x[0]}</span><b>${o?x[1]:'???'}</b></button>`}).join('')}
+// insects: icon, name, metamorphosis(full/part/no), home, food, fact  (no = not an insect)
+const META={full:['🦋','알→애벌레→번데기→어른'],part:['🦗','알→애벌레→어른 (번데기 없음)']};
+const IHOME={ground:['🟫','땅'],water:['💧','물'],plant:['🌿','풀·나무'],flower:['🌼','꽃']};
+const IFOOD={sap:['🍯','꿀·나무즙'],leaf:['🍃','잎'],bug:['🐛','다른 곤충'],any:['🍽️','아무거나']};
+const IS={yes:['✅','곤충이에요'],no:['❌','곤충이 아니에요']};
+const SVGI={
+dragonfly:'<svg viewBox="0 0 64 64"><g fill="#a5d8ff" stroke="#4dabf7" stroke-width="1.5" opacity=".9"><ellipse cx="18" cy="20" rx="15" ry="5" transform="rotate(-12 18 20)"/><ellipse cx="46" cy="20" rx="15" ry="5" transform="rotate(12 46 20)"/><ellipse cx="19" cy="29" rx="13" ry="4.5" transform="rotate(10 19 29)"/><ellipse cx="45" cy="29" rx="13" ry="4.5" transform="rotate(-10 45 29)"/></g><rect x="29.5" y="22" width="5" height="38" rx="2.5" fill="#e8590c"/><circle cx="32" cy="17" r="7" fill="#d9480f"/><circle cx="28.5" cy="15" r="3.2" fill="#212529"/><circle cx="35.5" cy="15" r="3.2" fill="#212529"/></svg>',
+cicada:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="11" ry="20" fill="#5c3d2e"/><path d="M32 18 C12 22 10 50 22 58 L32 40Z M32 18 C52 22 54 50 42 58 L32 40Z" fill="#e3fafc" stroke="#868e96" stroke-width="1.2" opacity=".85"/><ellipse cx="32" cy="15" rx="12" ry="6" fill="#6b4f3a"/><circle cx="21" cy="14" r="3.5" fill="#c92a2a"/><circle cx="43" cy="14" r="3.5" fill="#c92a2a"/></svg>',
+mantis:'<svg viewBox="0 0 64 64"><g stroke="#2b8a3e" stroke-width="3" fill="none" stroke-linecap="round"><path d="M30 28 L20 20 L22 30"/><path d="M34 28 L44 20 L42 30"/><path d="M30 44 L18 54"/><path d="M34 44 L46 54"/><path d="M31 36 L20 42"/><path d="M33 36 L44 42"/></g><path d="M32 24 L36 34 L35 60 L29 60 L28 34Z" fill="#51cf66"/><path d="M22 10 L42 10 L32 26Z" fill="#69db7c"/><circle cx="24" cy="12" r="3.5" fill="#2b8a3e"/><circle cx="40" cy="12" r="3.5" fill="#2b8a3e"/></svg>',
+firefly:'<svg viewBox="0 0 64 64"><circle cx="32" cy="46" r="16" fill="#fff3bf" opacity=".8"/><circle cx="32" cy="46" r="9" fill="#ffd43b"/><ellipse cx="32" cy="30" rx="9" ry="14" fill="#343a40"/><path d="M32 20 C18 22 16 40 24 46 L32 30Z M32 20 C46 22 48 40 40 46 L32 30Z" fill="#495057"/><ellipse cx="32" cy="16" rx="7" ry="5" fill="#ff6b6b"/><path d="M28 12 L22 4 M36 12 L42 4" stroke="#343a40" stroke-width="2" stroke-linecap="round"/></svg>',
+strider:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="28" ry="4" fill="none" stroke="#74c0fc" stroke-width="2"/><g stroke="#495057" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M29 30 L10 18 L4 22"/><path d="M35 30 L54 18 L60 22"/><path d="M28 36 L8 46 L2 54"/><path d="M36 36 L56 46 L62 54"/><path d="M30 26 L24 16"/><path d="M34 26 L40 16"/></g><ellipse cx="32" cy="32" rx="4.5" ry="12" fill="#5c5f66"/></svg>',
+longhorn:'<svg viewBox="0 0 64 64"><path d="M28 18 C18 8 8 10 4 20 M36 18 C46 8 56 10 60 20" stroke="#212529" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="5 2"/><ellipse cx="32" cy="42" rx="12" ry="19" fill="#212529"/><line x1="32" y1="26" x2="32" y2="60" stroke="#495057" stroke-width="1.5"/><g fill="#fff"><circle cx="26" cy="36" r="2.2"/><circle cx="38" cy="40" r="2.2"/><circle cx="27" cy="48" r="2"/><circle cx="37" cy="52" r="2"/><circle cx="36" cy="32" r="1.8"/></g><ellipse cx="32" cy="22" rx="7" ry="6" fill="#343a40"/></svg>'};
+const ic=e=>e.startsWith('svg:')?`<span class="svgi">${SVGI[e.slice(4)]}</span>`:e;
+const I=[['🦋','호랑나비','full','flower','sap','애벌레는 귤나무·산초나무 잎을 먹고, 놀라면 머리에서 주황색 냄새뿔을 내밀어요.'],
+['🐝','꿀벌','full','flower','sap','꽃이 있는 곳을 친구들에게 8자 모양 춤으로 알려 줘요.'],
+['🐞','칠성무당벌레','full','plant','bug','진딧물을 잡아먹어서 농부들이 좋아하는 고마운 곤충이에요.'],
+['🐜','개미','full','ground','any','여왕개미가 알을 낳고, 일개미들은 냄새 길을 따라 먹이를 날라요.'],
+['🦗','귀뚜라미','part','ground','any','귀가 앞다리에 있어요. 수컷이 날개를 비벼서 귀뚤귀뚤 울어요.'],
+['🦗','메뚜기','part','plant','leaf','튼튼한 뒷다리로 자기 몸의 스무 배쯤 되는 거리를 뛰어요.'],
+['🪲','장수풍뎅이','full','plant','sap','수컷 머리에 큰 뿔이 있어요. 애벌레는 썩은 나뭇잎 흙을 먹고 자라요.'],
+['🪳','바퀴벌레','part','ground','any','공룡보다도 먼저, 아주 오래전부터 지구에 살아온 곤충이에요.'],
+['🪰','파리','full','ground','any','발에 있는 털로 맛을 느껴요. 그래서 앉자마자 발을 비벼요.'],
+['🦟','모기','full','water','','애벌레 장구벌레는 물속에서 살아요. 피를 빠는 건 알을 낳을 암컷뿐이에요.'],
+['🐛','누에','full','plant','leaf','뽕잎만 먹고 자라서 입에서 실을 뽑아 고치를 만들어요. 이 실로 비단을 짜요.'],
+['svg:dragonfly','잠자리','part','water','bug','눈이 아주 작은 낱눈 수만 개로 되어 있어요. 애벌레는 물속에서 살아요.'],
+['svg:cicada','매미','part','plant','sap','애벌레로 땅속에서 여러 해를 지낸 뒤 나와요. 우는 건 수컷뿐이에요.'],
+['svg:mantis','사마귀','part','plant','bug','낫처럼 생긴 앞다리로 먹이를 잡고, 머리를 돌려 뒤도 볼 수 있어요.'],
+['svg:firefly','반딧불이','full','plant','','배 끝에서 빛을 내요. 애벌레는 물가에서 다슬기를 먹고 자라요.'],
+['svg:strider','소금쟁이','part','water','bug','다리의 잔털이 물을 밀어내서 물 위를 미끄러지듯 걸어요.'],
+['svg:longhorn','하늘소','full','plant','leaf','몸보다 더 긴 더듬이를 가진 친구가 많아요. 애벌레는 나무 속을 파먹고 자라요.'],
+['🕷️','거미','no','','','다리가 8개이고 몸이 두 부분이라서 곤충이 아니에요. 곤충은 다리 6개, 몸이 머리·가슴·배 세 부분이에요.'],
+['🦂','전갈','no','','','거미의 친척이라 다리가 8개예요. 꼬리 끝에 독침이 있어요.'],
+['🐌','달팽이','no','','','다리가 없고 몸이 말랑말랑한 연체동물이에요. 껍데기가 집이에요.'],
+['🪱','지렁이','no','','','다리가 없어요. 흙을 먹고 똥을 싸서 땅을 기름지게 만들어 줘요.']];
+save.a=save.a||[];save.p=save.p||[];save.i=save.i||[];let tab='a';
+function list(){return tab==='a'?A:tab==='p'?PL:I}
+function renderGrid(){const L=list(),got=save[tab];$('#prog').textContent=`📖 ${got.length} / ${L.length}`;$('#grid').innerHTML=L.map((x,i)=>{const o=got.includes(i);return`<button class="cd${o?'':' no'}" data-i="${i}"><span class="e">${ic(x[0])}</span><b>${o?x[1]:'???'}</b></button>`}).join('')}
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));S.tap();renderGrid()};
 $('#grid').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(!save[tab].includes(i)){S.wrong();say('탐험하러 가서 찾아보자!');return}const x=list()[i];S.twinkle();
- const tags=tab==='a'?`${HOME[x[2]][0]} ${HOME[x[2]][1]} · ${FOOD[x[3]][0]} ${FOOD[x[3]][1]} · ${BIRTH[x[4]][0]} ${BIRTH[x[4]][1]}`:`${SEASON[x[2]][0]} ${SEASON[x[2]][1]} · ${KIND[x[3]][0]} ${KIND[x[3]][1]}`;
- say(`${x[1]}. ${tab==='a'?x[5]:x[4]}`);modal(`<div class="e">${x[0]}</div><h3>${x[1]}</h3><p>${tags}</p><p>${tab==='a'?x[5]:x[4]}</p>`,[['닫기',()=>{}]])};
+ const tags=tab==='i'?(x[2]==='no'?'❌ 곤충이 아니에요':`✅ 곤충 · ${META[x[2]][1]}${x[3]?` · ${IHOME[x[3]][0]} ${IHOME[x[3]][1]}`:''}${x[4]?` · ${IFOOD[x[4]][0]} ${IFOOD[x[4]][1]}`:''}`):tab==='a'?`${HOME[x[2]][0]} ${HOME[x[2]][1]} · ${FOOD[x[3]][0]} ${FOOD[x[3]][1]} · ${BIRTH[x[4]][0]} ${BIRTH[x[4]][1]}`:`${SEASON[x[2]][0]} ${SEASON[x[2]][1]} · ${KIND[x[3]][0]} ${KIND[x[3]][1]}`;
+ const fx=tab==='p'?x[4]:x[5];say(`${x[1]}. ${fx}`);modal(`<div class="e">${ic(x[0])}</div><h3>${x[1]}</h3><p>${tags}</p><p>${fx}</p>`,[['닫기',()=>{}]])};
 const jo=w=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c%28?'은':'는')};
-function qFor(i){const x=list()[i];if(tab==='a'){const t=P(['home','food','birth']);if(t==='home')return{q:`${jo(x[1])} 어디에 살까요?`,opts:HOME,ans:x[2]};if(t==='food')return{q:`${jo(x[1])} 무엇을 먹을까요?`,opts:FOOD,ans:x[3]};return{q:`${jo(x[1])} 알을 낳을까요, 새끼를 낳을까요?`,opts:BIRTH,ans:x[4]}}
+function qFor(i){const x=list()[i];if(tab==='i'){const ts=['is'];if(x[2]!=='no'){ts.push('meta','meta');if(x[3])ts.push('home');if(x[4])ts.push('food')}const t=P(ts);
+  if(t==='is')return{q:`${jo(x[1])} 곤충일까요?`,opts:IS,ans:x[2]==='no'?'no':'yes'};if(t==='meta')return{q:`${jo(x[1])} 어떻게 자랄까요?`,opts:META,ans:x[2]};if(t==='home')return{q:`${jo(x[1])} 주로 어디에서 살까요?`,opts:IHOME,ans:x[3]};return{q:`${jo(x[1])} 무엇을 먹을까요?`,opts:IFOOD,ans:x[4]}}
+ if(tab==='a'){const t=P(['home','food','birth']);if(t==='home')return{q:`${jo(x[1])} 어디에 살까요?`,opts:HOME,ans:x[2]};if(t==='food')return{q:`${jo(x[1])} 무엇을 먹을까요?`,opts:FOOD,ans:x[3]};return{q:`${jo(x[1])} 알을 낳을까요, 새끼를 낳을까요?`,opts:BIRTH,ans:x[4]}}
  const t=P(['season','kind']);if(t==='season')return{q:`${jo(x[1])} 어느 계절에 볼 수 있을까요?`,opts:SEASON,ans:x[2]};return{q:`${jo(x[1])} 무엇일까요?`,opts:KIND,ans:x[3]}}
 let Q=null;
 $('#goBtn').onclick=()=>{const L=list();const nw=SH(L.map((_,i)=>i).filter(i=>!save[tab].includes(i)));const old=SH(save[tab]);const pick=[...nw,...old].slice(0,5);Q={pick,k:0,ok:0,newly:[]};$('#play').classList.add('on');document.body.style.overflow='hidden';S.magic();ask()};
 function ask(){if(Q.k>=Q.pick.length){end();return}const i=Q.pick[Q.k],x=list()[i],q=qFor(i);Q.cur={i,q,tries:0};Q.lock=false;
- $('#qc').textContent=`${Q.k+1} / ${Q.pick.length}`;$('#qe').textContent=x[0];$('#qe').style.animation='none';void $('#qe').offsetWidth;$('#qe').style.animation='';$('#qn').textContent=x[1];$('#qq').textContent=q.q;$('#fact').textContent='';
+ $('#qc').textContent=`${Q.k+1} / ${Q.pick.length}`;$('#qe').innerHTML=ic(x[0]);$('#qe').style.animation='none';void $('#qe').offsetWidth;$('#qe').style.animation='';$('#qn').textContent=x[1];$('#qq').textContent=q.q;$('#fact').textContent='';
  $('#ch').innerHTML=Object.entries(q.opts).map(([k,[e,n]])=>`<button data-k="${k}"><i>${e}</i>${n}</button>`).join('');say(q.q)}
 $('#ch').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||Q.lock||b.classList.contains('no'))return;const {i,q}=Q.cur;
- if(b.dataset.k===q.ans){Q.lock=true;b.classList.add('yes');S.correct();burstAt(b,30);const x=list()[i];const f=tab==='a'?x[5]:x[4];$('#fact').textContent='💡 '+f;
+ if(b.dataset.k===q.ans){Q.lock=true;b.classList.add('yes');S.correct();burstAt(b,30);const x=list()[i];const f=tab==='p'?x[4]:x[5];$('#fact').textContent='💡 '+f;
   if(!save[tab].includes(i)){save[tab].push(i);Q.newly.push(i);persist()}Q.ok++;say(P(PRAISE)+' '+f);Q.k++;setTimeout(ask,2600)}
  else{b.classList.add('no');S.wrong();Q.cur.tries++}};
-function end(){S.fanfare();rain(120);const L=list();const nn=Q.newly.map(i=>L[i][0]).join(' ');
+function end(){S.fanfare();rain(120);const L=list();const nn=Q.newly.map(i=>ic(L[i][0])).join(' ');
  modal(`<div class="e">📖</div><h3>탐험 끝!</h3><p>${Q.newly.length?`새 카드 ${Q.newly.length}장: ${nn}`:'이미 모은 카드를 복습했어요'}</p><p>도감 ${save[tab].length} / ${L.length}</p>`,[['또 탐험하기 🔍',()=>$('#goBtn').onclick()],['도감 보기',close]])}
 function close(){$('#play').classList.remove('on');document.body.style.overflow='';renderGrid()}
 let arm=0;$('#back').onclick=()=>{if(Date.now()-arm<2500){close();return}arm=Date.now();$('#back').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('#back').textContent='← 그만하기',2500)};

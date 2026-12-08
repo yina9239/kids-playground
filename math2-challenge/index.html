@@ -48,6 +48,7 @@ button:focus-visible{outline:4px solid #3a86ff;outline-offset:2px}
   <h1>🏆 2학년 수학 <span>도전</span> 놀이터</h1>
   <div class="total" id="total">⭐ 0</div>
   <button class="chipbtn" id="sndBtn">🔊 소리</button>
+  <button class="chipbtn" id="rstBtn" onclick="if(confirm('이 놀이터의 별과 기록을 모두 지우고 처음부터 할까요?')){try{localStorage.removeItem('m2hard')}catch(e){}location.reload()}">🗑️ 기록 지우기</button>
   <button class="chipbtn" id="vocBtn">🗣️ 칭찬 목소리</button>
 </header>
 <nav class="tabs" id="tabs"></nav>
@@ -269,6 +270,9 @@ button:focus-visible{outline:4px solid #3a86ff;outline-offset:2px}
 .rbtns button{border:0;border-radius:18px;min-height:60px;font-size:24px;background:#ffd166;box-shadow:0 5px 0 #e0b040}
 .rbtns .main{background:var(--ok);color:#fff;box-shadow:0 5px 0 #04a57c}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+@media (max-height:500px) and (orientation:landscape){.qpanel{padding:4px 8px 8px !important;gap:6px !important}.qtext{font-size:18px !important}.qvis svg{max-height:22vh !important}.ans{height:48px !important;font-size:30px !important;min-width:130px !important}.pad{grid-template-columns:repeat(4,1fr) !important;gap:6px !important;width:min(100%,340px) !important}.pad button{height:42px !important;font-size:24px !important}.choices{gap:8px !important}.choices button{min-height:50px !important;font-size:22px !important;padding:4px !important}.top h1{font-size:24px !important}.chipbtn{min-height:38px !important;font-size:15px !important;padding:0 10px !important}}
+@media (max-width:600px){.chipbtn{font-size:14px !important}}
 </style>
 <div id="result"><div class="rbox" id="rbox"></div></div>
 <canvas id="fx"></canvas>
@@ -490,7 +494,9 @@ const S={
   case'roar':tone(150,0,.8,'sawtooth',.12,60);noise(0,.7,.1,150,1200);break;
  }}
 };
-function say(t){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;u.pitch=1.4;speechSynthesis.speak(u)}catch(e){}}
+let KOV=null;function pickKo(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;const sc=v=>{const n=v.name;let s=0;if(/premium|프리미엄/i.test(n))s+=60;if(/enhanced|향상/i.test(n))s+=50;if(/natural|neural|online/i.test(n))s+=45;if(/yuna|유나/i.test(n))s+=30;if(/sora|소라|jian|google|sunhi|선희|heami/i.test(n))s+=20;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;if(v.localService)s+=3;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
+try{KOV=pickKo();speechSynthesis.onvoiceschanged=()=>{KOV=pickKo()}}catch(e){}
+function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{const x=String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[★☆⭐·•~「」]/g,' ').replace(/\s+/g,' ').trim();if(!x)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(!KOV)KOV=pickKo();if(KOV)u.voice=KOV;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- 색종이 ---------- */
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
@@ -584,7 +590,7 @@ $('#sndBtn').onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();setBtns(
 $('#vocBtn').onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();setBtns();if(voiceOn)say('좋아!')};
 
 /* ---------- 게임 진행 ---------- */
-const PRAISE=['최고야!','대단해!','천재다!','멋져!','완벽해!','우와!','잘했어!','짱이야!','정답!','훌륭해!'];
+const PRAISE=['잘했어!','맞았어, 대단한데?','우와, 정답이야!','오, 바로 맞혔네!','멋지다!','역시 잘하는구나!','좋아, 딱 맞았어!','맞아, 바로 그거야!'];
 let G=null;
 function makeQueue(u,lv,n){const q=[],seen=new Set();let guard=0;while(q.length<n&&guard++<400){const p=u.gen[lv]();const key=p.q+'|'+p.vis+'|'+p.ans;if(seen.has(key)&&guard<300)continue;seen.add(key);p.tries=0;q.push(p)}return q}
 function start(u,lv){const T=THEMES[u.theme];G={u,lv,T,q:makeQueue(u,lv,20),ok:0,combo:0,first:0,done:0,lock:false,inp:''};

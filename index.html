@@ -9,7 +9,7 @@
 <meta name="description" content="고덕 오남매의 놀이터 — 숫자, 미로, 색칠, 한글, 영어, 가게, 코딩, 자연, 세계 놀이">
 <meta property="og:type" content="website">
 <meta property="og:title" content="🏡 우리 집 놀이터 · 고덕 오남매">
-<meta property="og:description" content="숫자·미로·색칠·한글·영어·가게·코딩·자연·세계 놀이터에서 놀아요!">
+<meta property="og:description" content="숫자·미로·색칠·한글·영어·가게·코딩·자연·세계·오목 놀이터에서 놀아요!">
 <meta property="og:image" content="https://yina9239.github.io/kids-playground/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -48,7 +48,8 @@ section h2 small{font-size:17px;color:#868e96;margin-left:4px}
 .app small{color:#868e96;font-size:15.5px;line-height:1.3}
 .app .t{display:inline-block;font-size:13px;color:#fff;background:var(--c);border-radius:999px;padding:0 8px;vertical-align:1px}
 #home .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
-@media (max-width:560px){#home .cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){#home .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat{padding:12px 6px}}
+@media (orientation:landscape) and (max-height:560px){#home .cats{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.cat small{display:none}.hero{max-width:640px}}
 .cat{display:grid;justify-items:center;gap:6px;padding:18px 8px 16px;border-radius:26px;background:#fff;box-shadow:0 7px 0 var(--c),0 12px 24px #0000000f;border:3px solid color-mix(in srgb,var(--c) 30%,#fff);transition:transform .15s;text-align:center}
 .cat:active{transform:translateY(4px);box-shadow:0 3px 0 var(--c)}
 .cat .e{width:clamp(64px,10vw,86px);height:clamp(64px,10vw,86px);border-radius:24px;background:var(--c);display:grid;place-items:center;font-size:clamp(36px,6vw,50px);box-shadow:0 4px 0 #0002 inset}
@@ -73,25 +74,27 @@ const CATS=[
   ['math2/','🚀','2학년 수학 놀이터','2학년 단원별·단계별 게임','2학년'],
   ['math2-challenge/','🏆','2학년 수학 도전','어려운 문제 도전 모드','도전'],
   ['clock/','⏰','하루 시계 탐험','시곗바늘 돌리며 하루 일과 따라가기','1~2학년'],
-  ['shape/','🧩','도형 퍼즐','세모·네모·동그라미로 그림 완성','']]],
+  ['shape/','🧩','도형 퍼즐','그림자만 보고 조각으로 모양 만들기 · 자유 만들기','도전']]],
  ['maze','🌀','미로 놀이터','#12b886','손가락으로 길 찾기',[
-  ['maze/','🐰','미로 탐험','할 때마다 새 미로 · 6단계 난이도','']]],
+  ['maze/','🐰','미로 탐험','함정 피하고 별 모으기 · 8단계','']]],
  ['color','🎨','색칠 놀이터','#f06595','손가락으로 칠해요',[
   ['coloring/','🖌️','반짝반짝 색칠 놀이','붓으로 칠하고 스티커 붙이기','']]],
  ['kor','🔤','한글 놀이터','#7950f2','받아쓰기·낱말·끝말잇기',[
   ['dict/','✏️','받아쓰기 놀이터','10급 받아쓰기 · 단어 카드 모으기','1~2학년'],
-  ['word/','📖','낱말 퍼즐 동화책','낱말을 맞히면 동화책이 열려요',''],
-  ['chain/','🦊','끝말잇기','여우 친구와 그림 끝말잇기','']]],
+  ['word/','📖','낱말 퍼즐 동화책','가로세로 낱말 퍼즐 풀고 동화책 열기',''],
+  ['chain/','🦊','끝말잇기','직접 낱말을 써서 여우와 겨루기','']]],
  ['eng','🅰️','영어 놀이터','#d6336c','파닉스로 소리 배우기',[
-  ['abc/','🔤','파닉스 놀이','알파벳 소리 · 단어 만들기 · 매직 e','1~2학년']]],
+  ['abc/','🔤','파닉스 놀이','알파벳부터 문장 읽기까지 10단계','1~2학년']]],
  ['shop','🏪','가게 놀이터','#fab005','돈 계산 놀이',[
   ['shop/','🛒','가게 놀이','혼자 놀이 · 둘이 함께 모드','2명도 OK']]],
  ['code','🤖','코딩 놀이터','#4c6ef5','순서대로 생각하기',[
-  ['code/','🧭','코딩 길찾기','명령 블록으로 친구 움직이기 · 24단계','']]],
- ['eco','🌱','환경 놀이터','#2f9e44','동물·식물 도감',[
-  ['nature/','🐾','동물·식물 도감','퀴즈 맞히고 도감 카드 모으기','']]],
+  ['code/','🧭','코딩 길찾기','명령 블록으로 친구 움직이기 · 힌트 · 24단계','']]],
+ ['eco','🌱','환경 놀이터','#2f9e44','동물·식물·곤충 도감',[
+  ['nature/','🐾','자연 도감','동물·식물·곤충 퀴즈로 도감 카드 모으기','곤충 박사']]],
  ['world','🌏','세계 놀이터','#1c7ed6','지도·국기 여행',[
-  ['world/','✈️','세계 국기 여행','국기 · 지도 · 명소 · 여권 도장','']]]];
+  ['world/','✈️','세계 국기 여행','국기 · 지도 · 명소 · 여권 도장','']]],
+ ['omok','⚫','오목 놀이터','#495057','둘이서 · 컴퓨터랑',[
+  ['omok/','⚪','오목 한판','흑돌·백돌 이름 쓰고 차례대로 두기','2명']]]];
 document.getElementById('cats').innerHTML=CATS.map(c=>`<a class="cat" href="#${c[0]}" style="--c:${c[3]}"><span class="e">${c[1]}</span><b>${c[2]}</b><small>${c[4]}</small></a>`).join('');
 const secs=Object.fromEntries(CATS.map(c=>[c[0],`<section style="--c:${c[3]}"><h2><i>${c[1]}</i>${c[2]}<small>${c[4]}</small></h2><div class="g">${c[5].map(a=>`<a class="app" href="${a[0]}"><span class="e">${a[1]}</span><b>${a[2]}</b><small>${a[3]}${a[4]?` <span class="t">${a[4]}</span>`:''}</small></a>`).join('')}</div></section>`]));
 function route(){const k=location.hash.slice(1);if(secs[k]){document.getElementById('subIn').innerHTML=secs[k];document.body.classList.add('sub');scrollTo(0,0)}else{document.body.classList.remove('sub')}}
