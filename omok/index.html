@@ -149,7 +149,7 @@ $('#go').onclick=()=>{const nb=$('#nb').value.trim()||'검은 돌',nw=$('#nw').v
 function close(){$('#play').classList.remove('on');document.body.style.overflow='';G=null;renderScore()}
 let arm=0;$('#back').onclick=()=>{if(Date.now()-arm<2500){close();return}arm=Date.now();$('#back').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('#back').textContent='← 그만하기',2500)};
 function showTurn(first){const c=G.turn,n=nm(c);$('#turn').innerHTML=`<span class="${c===1?'b':'w'}">${c===1?'⚫':'⚪'} ${n} 차례</span>`;$('#sc').textContent=`${G.mv.length}수`;
- if(G.ai===c)say(first?'컴퓨터가 먼저 둘게.':'');else say(first?`${n}부터 시작해.`:`${n} 차례.`)}
+ clearTimeout(G.sayT);const mv=G.mv.length;G.sayT=setTimeout(()=>{if(!G||G.over||G.mv.length!==mv)return;if(G.ai===c){if(first)say('컴퓨터가 먼저 둘게.')}else say(first?`${n}부터 시작해.`:`${n} 차례.`)},first?600:2000)}
 let cs=30,pad=20,dpr=1;
 function size(){const r=$('#bw').getBoundingClientRect();const land=innerWidth>innerHeight;const lim=land?Math.min(innerHeight-(innerHeight<560?60:130),innerWidth-(innerHeight<560?150:40)):Math.min(innerWidth-16,innerHeight-190);const s=Math.max(220,Math.min(r.width>50?r.width-8:lim,r.height>50?r.height-8:lim,lim));dpr=devicePixelRatio||1;const c=$('#bd');c.style.width=c.style.height=s+'px';c.width=c.height=Math.round(s*dpr);pad=s/(N+1);cs=(s-pad*2)/(N-1)}
 addEventListener('resize',()=>{if(G){size();draw()}});
