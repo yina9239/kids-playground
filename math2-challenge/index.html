@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>2학년 수학 도전 놀이터</title>
+<meta name="claude:search" content="초등학교 2학년 수학 심화·응용 문제를 단원별로 푸는 어린이용 도전 게임 웹앱입니다. 12개 단원마다 1~5단계, 단계당 20문제를 풀면 과일 바구니, 로봇 조립, 펭귄 탐험, 로켓 여행 같은 게임이 한 칸씩 완성됩니다. 맞히면 효과음과 팡파레, 색종이가 터지고, 틀리면 짧고 부드러운 소리만 납니다. 아이패드 터치에 맞춘 큰 숫자 키패드와 선택 버튼을 씁니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 어린이 놀이터, 큰 글씨와 큰 버튼
+   IDEA: 문제집이 아니라 스티커판·장난감 상자처럼 채워 가는 게임판
+   PICTURE: 단원마다 다른 게임 무대(바구니, 로봇, 펭귄…)가 화면의 40%
+   COLOUR and TYPE: 따뜻한 크림 바탕, 단원별 원색 포인트, Jua 둥근 글씨
+   LAYOUT: 홈=단원 탭+5단계 카드 / 게임=위 무대·아래 문제(가로 화면은 좌우) */
+:root{color-scheme:light;--bg:#efeaff;--ink:#2b2d42;--card:#fff;--line:#d6c8ff;--ok:#06d6a0;--warn:#ff7b54}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #3a86ff;outline-offset:2px}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes hop{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-30%)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px max(4vw,14px) 6px}
+.top h1{margin:0;font-size:clamp(28px,4.4vw,44px);line-height:1.05;font-weight:400;flex:1 1 auto}
+.top h1 span{color:#7b2cbf}
+.chipbtn{border:0;background:#fff;border-radius:999px;padding:10px 16px;min-height:48px;font-size:18px;box-shadow:0 4px 0 var(--line)}
+.chipbtn.off{opacity:.45}
+.total{background:#ffd166;border-radius:999px;padding:10px 16px;font-size:19px}
+.tabs{padding:6px max(4vw,14px) 4px;display:grid;gap:8px}
+.sem{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity}
+.sem>b{flex:none;font-weight:400;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:17px}
+.pill{flex:none;border:0;border-radius:18px;padding:10px 14px;min-height:56px;background:#fff;box-shadow:0 5px 0 var(--line);font-size:18px;display:flex;align-items:center;gap:6px;scroll-snap-align:start}
+.pill .e{font-size:24px}
+.pill.sel{background:var(--c);color:#fff;box-shadow:0 5px 0 #0003;transform:translateY(-2px)}
+.pill small{font-size:13px;opacity:.8}
+</style>
+<header class="top">
+  <h1>🏆 2학년 수학 <span>도전</span> 놀이터</h1>
+  <div class="total" id="total">⭐ 0</div>
+  <button class="chipbtn" id="sndBtn">🔊 소리</button>
+  <button class="chipbtn" id="vocBtn">🗣️ 칭찬 목소리</button>
+</header>
+<nav class="tabs" id="tabs"></nav>
+
+<style>
+.unit{padding:6px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
+.hero{border-radius:28px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,32px);align-items:center;color:#fff;background:var(--g);box-shadow:0 8px 0 #0002;position:relative;overflow:hidden}
+.hero .big{font-size:clamp(80px,13vw,150px);line-height:1;filter:drop-shadow(0 8px 0 #0002);animation:pop .6s}
+.hero h2{margin:0;font-weight:400;font-size:clamp(30px,4.6vw,50px);line-height:1.05;text-shadow:0 3px 0 #0003}
+.hero .sub{font-size:clamp(18px,2.3vw,24px);margin-top:6px}
+.hero .gm{display:inline-block;margin-top:12px;background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px;font-size:clamp(16px,2vw,20px)}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;margin-top:18px}
+.lv{border:0;background:#fff;border-radius:22px;padding:16px 14px 14px;text-align:left;box-shadow:0 7px 0 var(--line);display:grid;gap:4px;min-height:150px;transition:transform .12s}
+.lv:active{transform:translateY(4px);box-shadow:0 3px 0 var(--line)}
+.lv .n{font-size:30px;line-height:1;color:var(--c)}
+.lv .d{font-size:19px}
+.lv .t{font-size:15px;color:#7a6a55}
+.lv .s{font-size:26px;letter-spacing:2px}
+.lv .s .x{filter:grayscale(1);opacity:.3}
+.note{margin-top:22px;font-size:15px;color:#7a6a55;text-align:center}
+@media(max-width:600px){.hero{grid-template-columns:1fr;text-align:center}}
+</style>
+<main class="unit" id="unit"></main>
+
+<style>
+#play{position:fixed;inset:0;display:none;background:var(--bg);grid-template-rows:auto minmax(0,44fr) minmax(0,56fr);z-index:10}
+#play.on{display:grid}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+.bar .back{border:0;background:#fff;border-radius:14px;min-height:48px;padding:0 14px;font-size:18px;box-shadow:0 4px 0 var(--line);flex:none}
+.bar .ttl{font-size:clamp(16px,2.2vw,21px);flex:none;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{flex:1;height:30px;background:#fff;border-radius:999px;position:relative;overflow:hidden;box-shadow:inset 0 3px 0 #0001}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffd166,#06d6a0);border-radius:999px;transition:width .5s}
+.prog span{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.combo{flex:none;font-size:18px;background:#ff006e;color:#fff;border-radius:999px;padding:6px 12px;display:none}
+.combo.on{display:block;animation:pop .4s}
+#stage{position:relative;overflow:hidden;margin:10px 12px 0;border-radius:26px;box-shadow:inset 0 0 0 4px #0001}
+.qpanel{overflow:auto;padding:10px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qtext{font-size:clamp(22px,3.3vw,32px);text-align:center;line-height:1.3;max-width:760px}
+.qvis{display:flex;justify-content:center;max-width:100%}
+.qvis svg{max-height:24vh;max-width:100%}
+.expr{font-size:clamp(40px,6.4vw,64px);line-height:1.1;letter-spacing:1px}
+.qb{display:inline-block;min-width:1.3em;text-align:center;color:#ff006e;background:#ffe5ef;border-radius:12px;padding:0 .15em}
+.ansrow{display:flex;align-items:center;gap:10px}
+.ans{min-width:190px;height:76px;border:4px dashed #ffb703;border-radius:20px;background:#fff;font-size:48px;display:grid;place-items:center;padding:0 16px}
+.ans.empty{color:#d9c7a3}
+.ans.bad,.choices.bad{animation:shake .4s}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,380px)}
+.pad button{height:clamp(52px,7.2vh,74px);font-size:34px;border:0;border-radius:18px;background:#fff;box-shadow:0 5px 0 var(--line)}
+.pad button:active,.choices button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.pad .ok{background:var(--ok);color:#fff;box-shadow:0 5px 0 #04a57c}
+.pad .del{background:#ffe5d9}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,560px)}
+.choices button{min-height:80px;border:0;border-radius:20px;background:#fff;box-shadow:0 6px 0 var(--line);font-size:clamp(24px,3.6vw,36px);padding:8px}
+.choices button.no{opacity:.35}
+.hint{min-height:28px;font-size:20px;color:#b5651d;text-align:center}
+.reveal{background:#fff;border-radius:20px;padding:14px 18px;text-align:center;box-shadow:0 6px 0 var(--line);font-size:24px;animation:pop .4s}
+.reveal b{color:#ff006e;font-size:34px;font-weight:400}
+.reveal button{display:block;margin:10px auto 0;border:0;border-radius:16px;background:var(--ok);color:#fff;font-size:24px;min-height:56px;padding:0 26px}
+@media (orientation:landscape) and (min-width:800px){
+  #play{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .bar{grid-column:1/-1}
+  #stage{margin:10px 6px 12px 12px}
+  .qpanel{justify-content:center}
+  .qvis svg{max-height:30vh}
+}
+</style>
+<section id="play" aria-label="게임">
+  <div class="bar">
+    <button class="back" id="backBtn">← 나가기</button>
+    <div class="ttl" id="pTitle"></div>
+    <div class="prog"><i id="pBar"></i><span id="pTxt">0 / 20</span></div>
+    <div class="combo" id="combo"></div>
+  </div>
+  <div id="stage"></div>
+  <div class="qpanel" id="qp"></div>
+</section>
+
+<style>
+/* 공통 무대 효과 */
+.praise{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:30;background:#fff;border-radius:999px;padding:6px 18px;font-size:clamp(22px,3.6vw,36px);color:#ff006e;box-shadow:0 5px 0 #0002;animation:praise 1.1s forwards;white-space:nowrap}
+@keyframes praise{0%{transform:translate(-50%,20px) scale(.4);opacity:0}25%{transform:translate(-50%,0) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-30px) scale(1);opacity:0}}
+.tag{position:absolute;left:12px;bottom:12px;z-index:30;background:#ffffffe0;border-radius:14px;padding:4px 12px;font-size:clamp(15px,2vw,19px)}
+.cnt{position:absolute;right:12px;top:12px;z-index:30;background:#ffffffe0;border-radius:14px;padding:4px 12px;font-size:clamp(16px,2.2vw,21px)}
+.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:40;background:#fff;border-radius:24px;padding:10px 26px;font-size:clamp(28px,5vw,48px);color:#ff006e;box-shadow:0 8px 0 #0002;animation:pop .6s;white-space:nowrap}
+.emo{position:absolute;line-height:1;transform:translateX(-50%)}
+/* 과일 */
+.th-fruit .sun{position:absolute;right:7%;top:8%;width:13%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 10px #ffd23f55}
+.th-fruit .cloud{position:absolute;width:20%;height:9%;background:#fff;border-radius:999px;box-shadow:30px -12px 0 -4px #fff}
+.th-fruit .tree{position:absolute;font-size:clamp(60px,15vmin,130px);line-height:1}
+.th-fruit .basket{position:absolute;left:21%;width:58%;bottom:3%;height:27%;z-index:3;background:repeating-linear-gradient(90deg,#b5651d 0 10px,#d4893f 10px 20px),#b5651d;clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);border-top:10px solid #8b4513}
+.th-fruit .fruit{position:absolute;z-index:2;font-size:clamp(24px,6vmin,46px);line-height:1;transform:translateX(-50%);transition:left .7s cubic-bezier(.3,.1,.3,1),bottom .8s cubic-bezier(.5,0,.6,1.6)}
+/* 로봇 */
+.th-robot .grid{position:absolute;inset:0;background:linear-gradient(#ffffff14 2px,transparent 2px) 0 0/34px 34px,linear-gradient(90deg,#ffffff14 2px,transparent 2px) 0 0/34px 34px}
+.robot{position:absolute;left:50%;bottom:3%;height:90%;aspect-ratio:3/4;transform:translateX(-50%)}
+.rp{position:absolute;opacity:.13;filter:grayscale(1) brightness(1.6);z-index:2}
+.rp.on{opacity:1;filter:none;animation:partIn .6s}
+.rp .ball{position:absolute;left:50%;top:-30%;width:220%;aspect-ratio:1;border-radius:50%;background:#ffd60a;transform:translateX(-50%)}
+@keyframes partIn{0%{opacity:0;transform:translateY(-80px) scale(1.7) rotate(-20deg)}70%{transform:translateY(5px) scale(.94)}100%{opacity:1;transform:none}}
+.robot.alive{animation:dance .5s 6}
+.robot.alive .eyes{background:radial-gradient(circle at 27% 50%,#fff700 0 24%,transparent 28%),radial-gradient(circle at 73% 50%,#fff700 0 24%,transparent 28%),#0b132b!important;box-shadow:0 0 22px #fff700}
+.robot.alive .ball{animation:blink .25s infinite alternate}
+@keyframes dance{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-50%) translateY(-6%) rotate(-6deg)}75%{transform:translateX(-50%) translateY(-6%) rotate(6deg)}}
+@keyframes blink{to{background:#ff006e;box-shadow:0 0 14px #ff006e}}
+.zap{position:absolute;font-size:clamp(30px,8vmin,60px);animation:pop .5s,fadeOut 2.5s 1s forwards}
+@keyframes fadeOut{to{opacity:0}}
+/* 펭귄 */
+.th-peng .floe{position:absolute;width:13%;height:7%;background:#fff;border-radius:50%;box-shadow:0 5px 0 #a9d6f5;transform:translateX(-50%)}
+.th-peng .fish{position:absolute;left:50%;bottom:55%;transform:translateX(-50%);font-size:clamp(16px,3.6vmin,28px);transition:.5s}
+.th-peng .fish.got{transform:translate(-50%,-160%) scale(1.6);opacity:0}
+.th-peng .peng{position:absolute;z-index:5;font-size:clamp(32px,8vmin,64px);line-height:1;transform:translateX(-50%);transition:left .45s,bottom .45s}
+.th-peng .peng.jump{animation:hop .45s}
+.th-peng .igloo{position:absolute;font-size:clamp(36px,9vmin,70px);line-height:1}
+.th-peng .aurora{position:absolute;inset:0 0 50% 0;background:linear-gradient(100deg,transparent 10%,#80ffdb88 30%,#c77dff88 55%,transparent 80%);opacity:0;transition:opacity 1s;animation:auro 3s infinite alternate}
+.th-peng.party .aurora{opacity:1}
+@keyframes auro{to{transform:translateX(12%) skewX(-10deg)}}
+/* 기차 */
+.th-train .hills{position:absolute;left:-10%;right:-10%;bottom:14%;height:45%;background:radial-gradient(ellipse at 25% 100%,#8ac926 0 45%,transparent 46%),radial-gradient(ellipse at 75% 100%,#70b51f 0 40%,transparent 41%)}
+.th-train .rail{position:absolute;left:0;right:0;bottom:8%;height:8%;background:repeating-linear-gradient(90deg,#8b5a2b 0 12px,transparent 12px 30px),linear-gradient(transparent 30%,#555 30% 42%,transparent 42% 70%,#555 70% 82%,transparent 82%)}
+.th-train .trainw{position:absolute;left:3%;bottom:14%;display:flex;align-items:flex-end;line-height:1;z-index:3;transition:font-size .3s}
+.th-train .car{position:relative;animation:pop .4s}
+.th-train .car b{position:absolute;left:50%;top:-.42em;font-size:.5em;font-weight:400;transform:translateX(-50%)}
+.th-train .trainw.go{animation:trainGo 3.2s ease-in-out}
+@keyframes trainGo{0%{transform:none}45%{transform:translateX(-130%)}46%{transform:translateX(130vw)}100%{transform:none}}
+.puff{position:absolute;font-size:clamp(20px,5vmin,40px);animation:puff 1.2s forwards;z-index:4}
+@keyframes puff{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(-30px,-70px) scale(1.5);opacity:0}}
+/* 공룡알 */
+.th-egg .nest{position:absolute;left:50%;bottom:2%;width:62%;height:22%;transform:translateX(-50%);background:repeating-linear-gradient(160deg,#a0632b 0 7px,#c98a4b 7px 14px);border-radius:50%;z-index:3}
+.th-egg .egg{position:absolute;left:50%;bottom:9%;height:84%;aspect-ratio:200/240;transform:translateX(-50%);z-index:2}
+.th-egg .egg.wob{animation:wob .45s}
+@keyframes wob{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-50%) rotate(-7deg)}75%{transform:translateX(-50%) rotate(7deg)}}
+.th-egg .egg .top{transition:transform 1s cubic-bezier(.3,1.6,.6,1);transform-box:fill-box;transform-origin:center}
+.th-egg.party .egg .top{transform:translate(-40px,-120px) rotate(-35deg)}
+.th-egg .dino{position:absolute;left:50%;bottom:22%;font-size:clamp(60px,20vmin,170px);line-height:1;transform:translateX(-50%) scale(0);z-index:1;transition:transform .8s .5s cubic-bezier(.3,1.8,.5,1)}
+.th-egg.party .dino{transform:translateX(-50%) scale(1);z-index:4}
+/* 바다 */
+.th-ocean .sand{position:absolute;left:0;right:0;bottom:0;height:14%;background:#f6d186;border-radius:50% 50% 0 0/30% 30% 0 0}
+.th-ocean .weed{position:absolute;bottom:6%;font-size:clamp(30px,8vmin,60px);animation:sway 2.5s infinite alternate;transform-origin:bottom}
+@keyframes sway{to{transform:rotate(8deg)}}
+.th-ocean .bub{position:absolute;bottom:-5%;width:12px;height:12px;border-radius:50%;border:2px solid #ffffffaa;animation:rise 5s linear infinite}
+@keyframes rise{to{transform:translateY(-110vh)}}
+.th-ocean .sea{position:absolute;font-size:clamp(26px,6.5vmin,50px);line-height:1;animation:pop .5s}
+.th-ocean .sea span{display:inline-block;animation:swim var(--t) ease-in-out infinite}
+@keyframes swim{0%{transform:translateX(0) scaleX(-1)}48%{transform:translateX(var(--d)) scaleX(-1)}52%{transform:translateX(var(--d)) scaleX(1)}96%{transform:translateX(0) scaleX(1)}100%{transform:translateX(0) scaleX(-1)}}
+.th-ocean .gem{position:absolute;bottom:6%;font-size:clamp(34px,9vmin,70px);animation:gemUp 1.4s forwards}
+@keyframes gemUp{from{transform:translateY(60px) scale(.3)}to{transform:translateY(-40%) scale(1)}}
+/* 아이스크림 */
+.th-ice .shop{position:absolute;left:0;right:0;top:0;height:16%;background:repeating-linear-gradient(90deg,#ff8fab 0 40px,#fff 40px 80px);border-radius:0 0 30px 30px}
+.th-ice .cone-w{position:absolute;bottom:4%;width:var(--sw);transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center}
+.th-ice .cone{width:82%;height:calc(var(--sw)*1.05);background:repeating-linear-gradient(45deg,#e6a157 0 6px,#c9832f 6px 8px),#e6a157;clip-path:polygon(0 0,100% 0,50% 100%)}
+.th-ice .stack{display:flex;flex-direction:column-reverse;align-items:center;margin-bottom:calc(var(--sw)*-.22)}
+.th-ice .scoop{width:var(--sw);height:calc(var(--sw)*.78);margin-top:calc(var(--sw)*-.26);border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 30% 40%,#fff 0 2px,transparent 3px),radial-gradient(circle at 66% 30%,#ff006e 0 2px,transparent 3px),radial-gradient(circle at 52% 66%,#3a86ff 0 2px,transparent 3px),var(--c);box-shadow:inset -6px -6px 0 #0001,inset 6px 6px 0 #fff6;animation:plop .45s}
+@keyframes plop{0%{transform:translateY(-120px) scale(.6)}70%{transform:translateY(4px) scaleY(.85)}100%{transform:none}}
+.th-ice .cherry{font-size:calc(var(--sw)*.5);line-height:1;margin-bottom:calc(var(--sw)*-.1);animation:pop .5s}
+/* 로켓 */
+.th-rocket .starsL{position:absolute;left:0;right:0;top:-100%;height:200%;background:radial-gradient(circle,#fff 1px,transparent 1.6px) 0 0/40px 40px,radial-gradient(circle,#ffffffaa 1px,transparent 1.6px) 20px 13px/55px 55px;transition:transform 1s}
+.th-rocket .earth{position:absolute;left:-10%;right:-10%;bottom:-38%;height:50%;border-radius:50%;background:radial-gradient(circle at 30% 30%,#4cc9f0,#1565c0 60%,#0d47a1);box-shadow:0 0 30px #4cc9f099}
+.th-rocket .moon{position:absolute;left:50%;top:3%;transform:translateX(-50%);font-size:clamp(46px,12vmin,100px);line-height:1}
+.th-rocket .pl{position:absolute;font-size:clamp(28px,7vmin,56px);line-height:1;opacity:.95}
+.th-rocket .rk{position:absolute;left:50%;transform:translateX(-50%);transition:bottom .8s cubic-bezier(.4,1.4,.5,1);z-index:3;display:flex;flex-direction:column;align-items:center;line-height:1}
+.th-rocket .rk .r{font-size:clamp(40px,10vmin,78px);transform:rotate(-45deg)}
+.th-rocket .rk .f{font-size:clamp(22px,5vmin,40px);transform:rotate(180deg);margin-top:-8px;animation:flick .15s infinite alternate}
+@keyframes flick{to{transform:rotate(180deg) scale(1.25)}}
+/* 경주 */
+.th-race .sky2{position:absolute;inset:0 0 50% 0;background:linear-gradient(#90e0ef,#caf0f8)}
+.th-race .crowd{position:absolute;left:0;right:0;top:30%;font-size:clamp(16px,4vmin,30px);white-space:nowrap;overflow:hidden;line-height:1}
+.th-race .road{position:absolute;left:0;right:0;bottom:6%;height:50%;background:#495057;border-top:8px solid #f8f9fa;border-bottom:8px solid #f8f9fa}
+.th-race .dash{position:absolute;left:0;right:0;top:48%;height:6px;background:repeating-linear-gradient(90deg,#ffd166 0 30px,transparent 30px 60px)}
+.th-race .road.run .dash{animation:dash .5s linear 2}
+@keyframes dash{to{background-position:-60px 0}}
+.th-race .finish{position:absolute;right:6%;top:0;bottom:0;width:4%;background:conic-gradient(#000 25%,#fff 0 50%,#000 0 75%,#fff 0) 0 0/16px 16px}
+.th-race .rcar{position:absolute;width:18%;transition:left .7s cubic-bezier(.3,1.3,.5,1);z-index:3}
+.th-race .rcar svg{width:100%;display:block}
+.th-race .trophy{position:absolute;right:2%;top:6%;font-size:clamp(46px,12vmin,96px);animation:pop .7s;line-height:1}
+/* 성 */
+.th-castle .ground{position:absolute;left:0;right:0;bottom:0;height:11%;background:#80b918}
+.th-castle .cgrid{position:absolute;left:50%;bottom:11%;transform:translateX(-50%)}
+.th-castle .blk{position:absolute;width:20%;height:25%;opacity:.16}
+.th-castle .blk::before{content:'';position:absolute;inset:3%;background:var(--c);border-radius:6px;box-shadow:inset -6px -6px 0 #0002,inset 5px 5px 0 #fff5}
+.th-castle .blk.tri::before{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;box-shadow:none}
+.th-castle .blk.circ::before{border-radius:50%}
+.th-castle .blk.on{opacity:1;animation:plop .5s}
+.th-castle .door{position:absolute;left:40%;width:20%;bottom:0;height:40%;background:#6b3e26;border-radius:50% 50% 0 0/35% 35% 0 0;z-index:2;animation:pop .6s}
+.th-castle .flag{position:absolute;left:52%;top:-45%;font-size:clamp(20px,5vmin,40px);animation:pop .5s}
+/* 꽃밭 */
+.th-garden .gg{position:absolute;inset:14% 5% 4% 5%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:4px}
+.th-garden .gc{position:relative;display:grid;place-items:end center}
+.th-garden .gc::after{content:'';position:absolute;bottom:0;left:15%;right:15%;height:22%;background:#7f5539;border-radius:50% 50% 8px 8px}
+.th-garden .fl{position:relative;z-index:2;font-size:clamp(24px,6vmin,50px);line-height:1;margin-bottom:8%;animation:grow .7s cubic-bezier(.3,1.7,.5,1);transform-origin:bottom}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+.th-garden .fly{position:absolute;font-size:clamp(26px,6vmin,46px);animation:flyA 4s ease-in-out infinite}
+@keyframes flyA{0%{transform:translate(0,0)}25%{transform:translate(18vw,-6vh)}50%{transform:translate(30vw,4vh)}75%{transform:translate(12vw,8vh)}100%{transform:translate(0,0)}}
+/* 별자리 */
+.th-stars .skyw{position:absolute;inset:4%}
+.th-stars .skyw svg{width:100%;height:100%;max-height:none}
+.th-stars .st{fill:#ffffff40}
+.th-stars .st.on{fill:#ffe66d;filter:drop-shadow(0 0 2px #ffe66d);animation:twk 1.5s infinite alternate}
+@keyframes twk{to{opacity:.6}}
+.th-stars .ln line{stroke:#ffe66d;stroke-width:.7;stroke-linecap:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.th-stars.party .skyw{animation:glow 1s infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 8px #ff8fab)}}
+.th-stars .moonS{position:absolute;left:5%;top:5%;font-size:clamp(30px,7vmin,56px)}
+.th-stars .shoot{position:absolute;width:90px;height:3px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(-30deg);animation:shoot 1.2s infinite}
+@keyframes shoot{from{transform:rotate(-30deg) translateX(0);opacity:1}to{transform:rotate(-30deg) translateX(-300px);opacity:0}}
+.twk{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:twk 1.2s infinite alternate}
+</style>
+
+<style>
+#result{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#2b2d42cc;padding:16px}
+#result.on{display:grid}
+.rbox{background:#fff;border-radius:30px;padding:clamp(20px,4vw,36px);text-align:center;width:min(100%,520px);animation:pop .5s;box-shadow:0 10px 0 #0003}
+.rbox .e{font-size:clamp(80px,18vw,130px);line-height:1}
+.rbox h3{margin:8px 0 2px;font-weight:400;font-size:clamp(30px,5vw,44px);color:#ff006e;line-height:1.1}
+.rstars{font-size:clamp(44px,9vw,64px);letter-spacing:6px}
+.rstars span{display:inline-block;animation:pop .5s backwards}
+.rstars .x{filter:grayscale(1);opacity:.25}
+.rbox p{margin:4px 0 14px;font-size:20px;color:#6b5b45}
+.rbtns{display:grid;gap:10px}
+.rbtns button{border:0;border-radius:18px;min-height:60px;font-size:24px;background:#ffd166;box-shadow:0 5px 0 #e0b040}
+.rbtns .main{background:var(--ok);color:#fff;box-shadow:0 5px 0 #04a57c}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+</style>
+<div id="result"><div class="rbox" id="rbox"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ---------- 기본 도구 ---------- */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
+const N=(q,ans,vis='')=>({type:'num',q,ans,vis});
+const C=(q,ans,wrong,vis='')=>{const set=[String(ans)];for(const w of wrong){const s=String(w);if(!set.includes(s)&&set.length<4)set.push(s)}return{type:'choice',q,ans:String(ans),opts:SH(set),vis}};
+const ex=s=>`<div class="expr">${s}</div>`;
+const QB='<b class="qb">?</b>', BOX='<b class="qb">□</b>';
+const mk=(p,cls,html='',css='')=>{const e=document.createElement('div');e.className=cls;if(html)e.innerHTML=html;if(css)e.style.cssText=css;p.appendChild(e);return e};
+
+let save={};try{save=JSON.parse(localStorage.getItem('m2hard')||'{}')||{}}catch(e){save={}}
+save.stars=save.stars||{};
+const persist=()=>{try{localStorage.setItem('m2hard',JSON.stringify(save))}catch(e){}};
+
+/* ---------- 그림 도우미 ---------- */
+const NAME={0:'원',3:'삼각형',4:'사각형',5:'오각형',6:'육각형'};
+const SCOL=['#ef476f','#118ab2','#ffd166','#06d6a0','#8338ec','#fb8500'];
+function poly(n,col,cls='shp',rot=null){
+  if(n===0)return`<svg viewBox="0 0 100 100" class="${cls}" width="120" height="120"><circle cx="50" cy="50" r="40" fill="${col}" stroke="#333" stroke-width="3"/></svg>`;
+  const r0=rot===null?(n===4?Math.PI/4:0)+(Math.random()-.5)*.3:rot;const pts=[];
+  for(let i=0;i<n;i++){const a=r0+i*2*Math.PI/n-Math.PI/2;pts.push((50+42*Math.cos(a)).toFixed(1)+','+(54+42*Math.sin(a)).toFixed(1))}
+  return`<svg viewBox="0 0 100 100" class="${cls}" width="120" height="120"><polygon points="${pts.join(' ')}" fill="${col}" stroke="#333" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+const row=items=>`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px">${items.join('')}</div>`;
+const mini=(n,c,s=58)=>poly(n,c,'mini').replace('width="120" height="120"',`width="${s}" height="${s}"`);
+function blocks(h,t,o){
+  let s='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:center;max-width:640px">';
+  for(let i=0;i<h;i++)s+='<i style="width:52px;height:52px;background:#06d6a0;border:2px solid #048a66;background-image:linear-gradient(#048a6655 1px,transparent 1px),linear-gradient(90deg,#048a6655 1px,transparent 1px);background-size:5px 5px;border-radius:3px"></i>';
+  for(let i=0;i<t;i++)s+='<i style="width:9px;height:52px;background:#ffd166;border:2px solid #c99a1e;border-radius:2px"></i>';
+  for(let i=0;i<o;i++)s+='<i style="width:10px;height:10px;background:#ef476f;border:2px solid #a8233f;border-radius:2px"></i>';
+  return s+'</div>';
+}
+function ruler(bars){
+  const u=40,W=12,h0=bars.length*30+10;
+  let s=`<svg viewBox="-14 0 ${W*u+28} ${h0+52}" width="540">`;
+  bars.forEach((b,i)=>{const y=6+i*30;s+=`<rect x="${b.s*u}" y="${y}" width="${(b.e-b.s)*u}" height="20" rx="6" fill="${b.c}" stroke="#0003" stroke-width="2"/>`;
+    s+=`<line x1="${b.s*u}" y1="${y+20}" x2="${b.s*u}" y2="${h0}" stroke="#999" stroke-dasharray="3 3"/><line x1="${b.e*u}" y1="${y+20}" x2="${b.e*u}" y2="${h0}" stroke="#999" stroke-dasharray="3 3"/>`});
+  s+=`<rect x="-10" y="${h0}" width="${W*u+20}" height="48" rx="7" fill="#ffe08a" stroke="#c9a23a" stroke-width="2"/>`;
+  for(let i=0;i<=W*2;i++){const x=i*u/2,big=i%2===0;s+=`<line x1="${x}" y1="${h0}" x2="${x}" y2="${h0+(big?18:10)}" stroke="#5b4300" stroke-width="2"/>`;if(big)s+=`<text x="${x}" y="${h0+40}" font-size="17" text-anchor="middle" fill="#5b4300" font-family="sans-serif">${i/2}</text>`}
+  return s+'</svg>';
+}
+function clock(h,m){
+  const f=v=>v.toFixed(1);let s='<svg viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#ff7b54" stroke-width="8"/>';
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5===0,r1=big?78:84;s+=`<line x1="${f(100+r1*Math.sin(a))}" y1="${f(100-r1*Math.cos(a))}" x2="${f(100+88*Math.sin(a))}" y2="${f(100-88*Math.cos(a))}" stroke="#444" stroke-width="${big?3:1.2}"/>`}
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${f(100+64*Math.sin(a))}" y="${f(100-64*Math.cos(a)+7)}" text-anchor="middle" font-size="21" font-family="sans-serif" font-weight="700" fill="#333">${i}</text>`}
+  const ha=((h%12)+m/60)*Math.PI/6,ma=m*Math.PI/30;
+  s+=`<line x1="100" y1="100" x2="${f(100+44*Math.sin(ha))}" y2="${f(100-44*Math.cos(ha))}" stroke="#2b2d42" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<line x1="100" y1="100" x2="${f(100+70*Math.sin(ma))}" y2="${f(100-70*Math.cos(ma))}" stroke="#ef476f" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#2b2d42"/></svg>`;
+  return s;
+}
+const tstr=(h,m)=>m?`${h}시 ${m}분`:`${h}시`;
+const emo=list=>`<div style="display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;font-size:clamp(30px,5vmin,44px);max-width:600px;line-height:1.2">${list.map(e=>`<span>${e}</span>`).join('')}</div>`;
+function groups(n,g,e){let s='<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">';for(let i=0;i<g;i++)s+=`<div style="border:3px dashed #ffb703;border-radius:16px;padding:4px 8px;font-size:clamp(24px,4vmin,34px);max-width:150px;text-align:center;line-height:1.25">${e.repeat(n)}</div>`;return s+'</div>'}
+const seq=(arr)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:clamp(32px,5.6vmin,50px);line-height:1.2">${arr.map(x=>x==='?'?QB:`<span>${x}</span>`).join('')}</div>`;
+const TBS=[{t:'좋아하는 과일',c:[['🍎','사과'],['🍌','바나나'],['🍇','포도'],['🍓','딸기']]},{t:'좋아하는 계절',c:[['🌸','봄'],['🌞','여름'],['🍁','가을'],['⛄','겨울']]},{t:'좋아하는 동물',c:[['🐶','강아지'],['🐱','고양이'],['🐰','토끼'],['🐹','햄스터']]},{t:'좋아하는 운동',c:[['⚽','축구'],['🏀','농구'],['🏊','수영'],['🚴','자전거']]}];
+function table(cats,cnt,hide=-1,total=false){
+  const td='style="border:2px solid #e0c89a;padding:6px 8px;text-align:center;background:#fff"';
+  return`<table style="border-collapse:collapse;font-size:clamp(17px,2.6vmin,22px)"><tr><td ${td}>종류</td>${cats.map(c=>`<td ${td}>${c[0]} ${c[1]}</td>`).join('')}${total?`<td ${td}>합계</td>`:''}</tr><tr><td ${td}>학생 수(명)</td>${cnt.map((n,i)=>`<td ${td}>${i===hide?QB:n}</td>`).join('')}${total?`<td ${td}>${cnt.reduce((a,b)=>a+b,0)}</td>`:''}</tr></table>`;
+}
+function graph(cats,cnt){
+  let s='<div style="display:grid;grid-template-columns:26px repeat(4,minmax(50px,64px));gap:2px;font-size:15px;align-items:center;text-align:center">';
+  for(let r=7;r>=1;r--){s+=`<div style="color:#999">${r}</div>`+cnt.map(n=>`<div style="height:24px;display:grid;place-items:center;border-bottom:1px dashed #eee">${n>=r?'<i style="width:20px;height:20px;border-radius:50%;border:4px solid #ff7b54;display:block"></i>':''}</div>`).join('')}
+  return s+'<div></div>'+cats.map(c=>`<div style="font-size:24px;line-height:1.1">${c[0]}<br><small style="font-size:14px">${c[1]}</small></div>`).join('')+'</div>';
+}
+const SETS=[[['🍎','사과'],['🍌','바나나'],['🍇','포도'],['🍓','딸기']],[['🐶','강아지'],['🐱','고양이'],['🐰','토끼'],['🐻','곰']],[['⚽','축구공'],['🏀','농구공'],['⚾','야구공'],['🎾','테니스공']],[['🚗','자동차'],['🚌','버스'],['🚲','자전거'],['🚀','로켓']]];
+const COLN={빨간색:'#ef476f',파란색:'#118ab2',노란색:'#ffd166'};
+function placeCmp(a,b){return C(`두 수의 크기를 비교해요. ○ 안에 알맞은 것은?`,a>b?'>':'<',[a>b?'<':'>'],ex(`${a} <b class="qb">○</b> ${b}`))}
+function bigOf(nums){const m=Math.max(...nums);return C('가장 큰 수는 어느 것일까요?',m,nums.filter(x=>x!==m))}
+
+/* ---------- 단원별 문제 만들기 ---------- */
+const cards=ds=>`<div style="display:flex;gap:10px;justify-content:center">${ds.map(d=>`<span style="display:grid;place-items:center;width:58px;height:74px;background:#fff;border:3px solid #3a86ff;border-radius:12px;font-size:40px;box-shadow:0 4px 0 #3a86ff55">${d}</span>`).join('')}</div>`;
+const bigN=ds=>+[...ds].sort((a,b)=>b-a).join('');
+const smallN=ds=>{const s=[...ds].sort((a,b)=>a-b);if(s[0]===0){const i=s.findIndex(x=>x>0);[s[0],s[i]]=[s[i],s[0]]}return +s.join('')};
+const fm=(m,c)=>c?(m?`${m}m ${c}cm`:`${c}cm`):`${m}m`;
+const WD=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+function cubes(hs){const s=30,dx=14,dy=10,H=Math.max(...hs)*s+4,W=hs.length*s+dx+4;let o='';
+ hs.forEach((h,i)=>{for(let k=0;k<h;k++){const x=2+i*s,y=H-(k+1)*s;o+=`<polygon points="${x},${y} ${x+dx},${y-dy} ${x+s+dx},${y-dy} ${x+s},${y}" fill="#ffe08a" stroke="#333" stroke-width="1.5"/><polygon points="${x+s},${y} ${x+s+dx},${y-dy} ${x+s+dx},${y+s-dy} ${x+s},${y+s}" fill="#d99a00" stroke="#333" stroke-width="1.5"/><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#ffc300" stroke="#333" stroke-width="1.5"/>`}});
+ return`<svg viewBox="0 ${-dy-2} ${W} ${H+dy+4}" width="${W*2.2}" height="${(H+dy+4)*2.2}">${o}</svg>`}
+const FIG=[
+ ['<rect x="10" y="20" width="160" height="90"/><line x1="10" y1="20" x2="170" y2="110"/>','삼각형',2],
+ ['<polygon points="90,10 170,120 10,120"/><line x1="90" y1="10" x2="80" y2="120"/>','삼각형',3],
+ ['<polygon points="90,10 170,120 10,120"/><line x1="90" y1="10" x2="60" y2="120"/><line x1="90" y1="10" x2="120" y2="120"/>','삼각형',6],
+ ['<rect x="35" y="10" width="110" height="110"/><line x1="35" y1="10" x2="145" y2="120"/><line x1="145" y1="10" x2="35" y2="120"/>','삼각형',8],
+ ['<rect x="10" y="30" width="160" height="70"/><line x1="90" y1="30" x2="90" y2="100"/>','사각형',3],
+ ['<rect x="10" y="30" width="160" height="70"/><line x1="63" y1="30" x2="63" y2="100"/><line x1="117" y1="30" x2="117" y2="100"/>','사각형',6],
+ ['<rect x="35" y="10" width="110" height="110"/><line x1="90" y1="10" x2="90" y2="120"/><line x1="35" y1="65" x2="145" y2="65"/>','사각형',9]];
+const fig=f=>`<svg viewBox="0 0 180 130" width="270" height="195"><g fill="#e0f4ff" stroke="#1d3557" stroke-width="3" stroke-linejoin="round">${f}</g></svg>`;
+function optab(rs,cs,op,hide){const f=(a,b)=>op==='+'?a+b:a*b;const st='border:2px solid #c9b8f0;width:56px;height:46px;text-align:center;font-size:22px;';const th=`style="${st}background:#e7dcff"`,td=`style="${st}background:#fff"`;
+ let s=`<table style="border-collapse:collapse"><tr><td ${th}>${op==='+'?'+':'×'}</td>${cs.map((c,j)=>`<td ${th}>${hide[0]==='col'&&hide[1]===j?QB:c}</td>`).join('')}</tr>`;
+ rs.forEach((r,i)=>{s+=`<tr><td ${th}>${r}</td>`+cs.map((c,j)=>`<td ${td}>${hide[0]==='cell'&&hide[1]===i&&hide[2]===j?QB:f(r,c)}</td>`).join('')+'</tr>'});return s+'</table>'}
+const ANI=[['🐶',4],['🐱',4],['🐰',4],['🐷',4],['🐔',2],['🐧',2],['🦆',2],['🐍',0],['🐟',0]];
+
+const UNITS=[
+{id:'h1',sem:1,name:'세 자리 수',e:'💯',theme:'rocket',lv:['10·100 크고 작은 수','묶음이 넘치는 수','수 카드 만들기','뛰어 세기 규칙','□ 안의 숫자'],gen:[
+ ()=>{const k=R(0,3),h=R(1,8),o=R(0,9);if(k===0){const a=h*100+90+o;return N(`${a}보다 10 큰 수는 얼마일까요?`,a+10)}if(k===1){const a=(h+1)*100+o;return N(`${a}보다 10 작은 수는 얼마일까요?`,a-10)}if(k===2){const a=R(100,899);return N(`${a}보다 100 큰 수는 얼마일까요?`,a+100)}const a=R(200,999);return N(`${a}보다 100 작은 수는 얼마일까요?`,a-100)},
+ ()=>{const h=R(1,7),t=R(10,19),o=R(0,1)?R(0,9):R(10,15);return N(`100이 ${h}개, 10이 ${t}개, 1이 ${o}개인 수는 얼마일까요?`,h*100+t*10+o)},
+ ()=>{const ds=SH([0,1,2,3,4,5,6,7,8,9]).slice(0,3);if(R(0,1)&&!ds.includes(0))ds[2]=0;const k=R(0,1);return N(`수 카드 3장을 한 번씩 써서 ${k?'가장 큰':'가장 작은'} 세 자리 수를 만들어 보세요.`,k?bigN(ds):smallN(ds),cards(SH(ds)))},
+ ()=>{const st=P([10,100,1]),back=R(0,1);const s=back?R(st*5+100,999):R(100,999-st*5);const a=[0,1,2,3,4].map(i=>back?s-i*st:s+i*st);if(R(0,1))return N(`몇씩 ${back?'거꾸로 ':''}뛰어 센 것일까요?`,st,seq(a.map(String)));const k=R(1,4),ans=a[k],b=a.map(String);b[k]='?';return N('규칙에 맞게 ? 에 알맞은 수는?',ans,seq(b))},
+ ()=>{for(;;){const h=R(1,9),o=R(0,9),b=h*100+R(12,97);const ok=[0,1,2,3,4,5,6,7,8,9].filter(d=>h*100+d*10+o<b);if(ok.length>=2&&ok.length<=9)return R(0,1)?N('□ 안에 들어갈 수 있는 숫자 중 가장 큰 숫자는?',Math.max(...ok),ex(`${h}${BOX}${o} &lt; ${b}`)):N('□ 안에 들어갈 수 있는 숫자는 모두 몇 개일까요?',ok.length,ex(`${h}${BOX}${o} &lt; ${b}`))}}
+]},
+{id:'h2',sem:1,name:'여러 가지 도형',e:'🔺',theme:'fruit',lv:['도형의 성질','변의 수 모두 더하기','크고 작은 도형 찾기','쌓기나무 세기','꼭짓점 박사'],gen:[
+ ()=>{const n=P([3,4,5,6]);return R(0,1)?C(`변과 꼭짓점이 각각 ${n}개인 도형은?`,NAME[n],[3,4,5,6,0].filter(x=>x!==n).map(x=>NAME[x])):C(`변의 수와 꼭짓점의 수를 더하면 ${2*n}인 도형은?`,NAME[n],[3,4,5,6].filter(x=>x!==n).map(x=>NAME[x]))},
+ ()=>{let a,b,c;do{a=R(0,3);b=R(0,3);c=R(0,2)}while(a+b+c<3);const pics=[...Array(a)].map(()=>mini(3,'#ef476f',50)).concat([...Array(b)].map(()=>mini(4,'#118ab2',50)),[...Array(c)].map(()=>mini(5,'#06d6a0',50)));return N('그림에 있는 도형의 변은 모두 몇 개일까요?',3*a+4*b+5*c,row(SH(pics)))},
+ ()=>{const f=P(FIG);return N(`그림에서 찾을 수 있는 크고 작은 ${f[1]}은 모두 몇 개일까요?`,f[2],fig(f[0]))},
+ ()=>{const hs=[...Array(R(3,5))].map(()=>R(1,4));return N('쌓기나무는 모두 몇 개일까요?',hs.reduce((a,b)=>a+b,0),cubes(hs))},
+ ()=>{const ks=[...Array(R(4,6))].map(()=>P([0,3,4,5,6]));return N('그림에 있는 도형의 꼭짓점은 모두 몇 개일까요?',ks.reduce((a,b)=>a+b,0),row(ks.map(k=>mini(k,P(SCOL),50))))}
+]},
+{id:'h3',sem:1,name:'덧셈과 뺄셈',e:'➕',theme:'race',lv:['받아올림 두 번','세 수의 계산','□ 구하기','이야기 문제','잘못 계산한 식'],gen:[
+ ()=>{const a=R(35,89),b=R(25,95);return N('계산해 보세요.',a+b,ex(`${a} + ${b} = ${QB}`))},
+ ()=>{const a=R(20,60),b=R(12,39),c=R(10,a+b-10);return N('앞에서부터 차례로 계산해요.',a+b-c,ex(`${a} + ${b} − ${c} = ${QB}`))},
+ ()=>{const k=R(0,2);if(k===0){const b=R(13,49),c=R(15,50);return N('□ 안에 알맞은 수는?',b+c,ex(`${BOX} − ${b} = ${c}`))}if(k===1){const a=R(51,99),c=R(12,a-15);return N('□ 안에 알맞은 수는?',a-c,ex(`${a} − ${BOX} = ${c}`))}const b=R(17,48),c=R(b+12,99);return N('□ 안에 알맞은 수는?',c-b,ex(`${BOX} + ${b} = ${c}`))},
+ ()=>{const k=R(0,2);if(k===0){const a=R(30,50),d=R(10,a-5),u=R(10,35);return N(`버스에 ${a}명이 타고 있었어요. 정류장에서 ${d}명이 내리고 ${u}명이 탔어요. 지금 버스에는 몇 명일까요?`,a-d+u)}if(k===1){const a=R(25,60),b=R(15,40),c=R(10,a+b-5);return N(`구슬을 형은 ${a}개, 동생은 ${b}개 가지고 있어요. 그중 ${c}개를 친구에게 주었어요. 남은 구슬은 몇 개일까요?`,a+b-c)}const a=R(40,90),b=R(15,a-10);return N(`줄넘기를 지우는 ${a}번, 민재는 지우보다 ${b}번 적게 했어요. 두 사람이 한 줄넘기는 모두 몇 번일까요?`,a+a-b)},
+ ()=>{const k=R(0,2);if(k===2){const ds=SH([1,2,3,4,5,6,7,8,9]).slice(0,3);const s=[...ds].sort((a,b)=>b-a);const big=s[0]*10+s[1],sm=s[2]*10+s[1];return N('수 카드 3장 중 2장으로 만들 수 있는 가장 큰 두 자리 수와 가장 작은 두 자리 수의 차는?',big-sm,cards(ds))}const x=R(35,70),y=R(12,29);return k?N(`어떤 수에 ${y}만큼 더해야 할 것을 잘못하여 뺐더니 ${x-y}이(가) 되었어요. 바르게 계산하면 얼마일까요?`,x+y):N(`어떤 수에서 ${y}만큼 빼야 할 것을 잘못하여 더했더니 ${x+y}이(가) 되었어요. 바르게 계산하면 얼마일까요?`,x-y)}
+]},
+{id:'h4',sem:1,name:'길이 재기',e:'📏',theme:'peng',lv:['두 막대 길이의 합','단위로 재기','겹쳐서 잇기','길이 비교 이야기','어림 대장'],gen:[
+ ()=>{const s1=R(1,4),l1=R(2,6),s2=R(1,5),l2=R(2,6);return N('두 막대의 길이를 더하면 몇 cm일까요?',l1+l2,ruler([{s:s1,e:s1+l1,c:'#ef476f'},{s:s2,e:s2+l2,c:'#118ab2'}]))},
+ ()=>{const c=R(2,5),k=R(3,6),it=P([['클립','📎'],['지우개','🧽'],['풀','🧴']]);return N(`${it[1]} ${jo(it[0],'의','의')} 길이는 ${c}cm예요. 연필의 길이가 ${it[0]} ${k}개를 이은 길이와 같다면 연필은 몇 cm일까요?`,c*k)},
+ ()=>{const a=R(10,25),b=R(10,25),o=R(2,6);return N(`${a}cm 막대와 ${b}cm 막대를 ${o}cm 겹쳐서 이었어요. 이은 막대의 전체 길이는 몇 cm일까요?`,a+b-o)},
+ ()=>{const a=R(20,40),d1=R(3,12),d2=R(2,15);return N(`가 끈은 ${a}cm예요. 나 끈은 가 끈보다 ${d1}cm 짧고, 다 끈은 나 끈보다 ${d2}cm 길어요. 다 끈은 몇 cm일까요?`,a-d1+d2)},
+ ()=>{if(R(0,1)){const t=R(20,50);let d1=R(1,6),d2=R(1,6);while(d1===d2)d2=R(1,6);return C(`끈의 실제 길이는 ${t}cm예요. 은지는 ${t-d1}cm, 민호는 ${t+d2}cm로 어림했어요. 더 가깝게 어림한 사람은?`,d1<d2?'은지':'민호',['은지','민호'])}const L=SH([3,4,5,6,7]).slice(0,3),cs=['#ef476f','#118ab2','#06d6a0'],nm=['빨간','파란','초록'];const bars=L.map((l,i)=>{const s=R(0,12-l>4?4:12-l);return{s,e:s+l,c:cs[i]}});const m=L.indexOf(Math.max(...L));return C('가장 긴 막대는 어느 것일까요? (시작 눈금을 잘 봐요!)',nm[m]+' 막대',nm.filter((_,i)=>i!==m).map(x=>x+' 막대'),ruler(bars))}
+]},
+{id:'h5',sem:1,name:'분류하기',e:'🧺',theme:'garden',lv:['두 가지 기준','~이 아닌 것','가장 많은 것과 적은 것','다리 수로 분류','다리 수 모두 더하기'],gen:[
+ ()=>{const cs=Object.keys(COLN);const it=[...Array(R(10,12))].map(()=>({n:P([0,3,4]),c:P(cs)}));const t=P(it);return N(`${t.c} ${jo(NAME[t.n],'은','는')} 몇 개일까요?`,it.filter(x=>x.c===t.c&&x.n===t.n).length,row(it.map(x=>mini(x.n,COLN[x.c],46))))},
+ ()=>{const cs=Object.keys(COLN);const it=[...Array(R(9,12))].map(()=>({n:P([0,3,4]),c:P(cs)}));const t=P(it);return R(0,1)?N(`${t.c}이 아닌 도형은 몇 개일까요?`,it.filter(x=>x.c!==t.c).length,row(it.map(x=>mini(x.n,COLN[x.c],46)))):N(`${jo(NAME[t.n],'이','가')} 아닌 도형은 몇 개일까요?`,it.filter(x=>x.n!==t.n).length,row(it.map(x=>mini(x.n,COLN[x.c],46))))},
+ ()=>{const set=SH(P(SETS)).slice(0,4);const cnt=SH([1,2,3,4,5,6,7]).slice(0,4);const list=SH(set.flatMap((s,i)=>Array(cnt[i]).fill(s[0])));return N('가장 많은 것은 가장 적은 것보다 몇 개 더 많을까요?',Math.max(...cnt)-Math.min(...cnt),emo(list))},
+ ()=>{const list=[...Array(R(8,11))].map(()=>P(ANI));const k=P([4,2,0]);return N(`다리가 ${k}개인 동물은 몇 마리일까요?`,list.filter(a=>a[1]===k).length,emo(list.map(a=>a[0])))},
+ ()=>{const list=[...Array(R(4,6))].map(()=>P(ANI));return N('동물들의 다리는 모두 몇 개일까요? (🐍 🐟은 다리가 없어요)',list.reduce((s,a)=>s+a[1],0),emo(list.map(a=>a[0])))}
+]},
+{id:'h6',sem:1,name:'곱셈',e:'✖️',theme:'ice',lv:['많이 묶어 세기','몇 배 비교','같은 곱 찾기','곱셈과 덧셈','다시 묶기'],gen:[
+ ()=>{const n=R(3,6),g=R(3,5);return N('모두 몇 개일까요?',n*g,groups(n,g,P(['🍓','🍬','⭐','🍪','🐥'])))},
+ ()=>{for(;;){const c=R(2,5),r=R(2,8),p=c*r,fs=[];for(let a=2;a<=9;a++)if(p%a===0&&p/a>=2&&p/a<=9&&a!==c)fs.push(a);if(fs.length){const a=P(fs);return N(`${a}의 ${p/a}배는 ${c}의 몇 배일까요?`,r)}}},
+ ()=>{for(;;){const p=P([12,16,18,24,36,8,20,30]),fs=[];for(let a=2;a<=9;a++)if(p%a===0&&p/a>=2&&p/a<=9)fs.push(a);if(fs.length<2)continue;const[a,c]=SH(fs);if(a===c)continue;return N('□ 안에 알맞은 수는?',p/a,ex(`${a} × ${BOX} = ${c} × ${p/c}`))}},
+ ()=>{const n=R(3,6),g=R(3,6),k=R(1,n-1);return P([N(`사탕이 한 봉지에 ${n}개씩 ${g}봉지 있고, 낱개로 ${k}개가 더 있어요. 사탕은 모두 몇 개일까요?`,n*g+k),N(`세발자전거 ${g}대와 두발자전거 ${k+1}대가 있어요. 바퀴는 모두 몇 개일까요?`,3*g+2*(k+1))])},
+ ()=>{for(;;){const n=R(2,6),g=R(2,6),p=n*g;const m=P([2,3,4,6,8].filter(x=>x!==n&&p%x===0&&p/x>=2));if(m)return N(`${n}씩 ${g}묶음은 ${m}씩 몇 묶음과 같을까요?`,p/m,groups(n,g,'🔵'))}}
+]},
+{id:'h7',sem:2,name:'네 자리 수',e:'🔢',theme:'egg',lv:['묶음이 넘치는 수','돈 세기','수 카드 만들기','거꾸로 뛰어 세기','□ 안의 숫자'],gen:[
+ ()=>{const a=R(1,7),b=R(10,19),c=R(0,9),d=R(0,9);return N(`1000이 ${a}개, 100이 ${b}개, 10이 ${c}개, 1이 ${d}개인 수는?`,a*1000+b*100+c*10+d)},
+ ()=>{const a=R(1,6),b=R(3,15),c=R(0,12);return N(`1000원짜리 ${a}장, 100원짜리 동전 ${b}개, 10원짜리 동전 ${c}개는 모두 얼마일까요? (원)`,a*1000+b*100+c*10,emo([...Array(Math.min(a,6))].map(()=>'💵').concat([...Array(Math.min(b,8))].map(()=>'🪙'))))},
+ ()=>{const ds=SH([0,1,2,3,4,5,6,7,8,9]).slice(0,4);if(R(0,1)&&!ds.includes(0))ds[3]=0;const k=R(0,2);const big=bigN(ds),s=String(big);if(k===2)return N('수 카드 4장을 한 번씩 써서 두 번째로 큰 네 자리 수를 만들어 보세요.',+(s[0]+s[1]+s[3]+s[2]),cards(SH(ds)));return N(`수 카드 4장을 한 번씩 써서 ${k?'가장 큰':'가장 작은'} 네 자리 수를 만들어 보세요.`,k?big:smallN(ds),cards(SH(ds)))},
+ ()=>{const st=P([10,100,1000]),n=R(2,4),x=R(1000,9999-st*n);return N(`어떤 수에서 ${st}씩 ${n}번 뛰어 센 수는 ${x+st*n}입니다. 어떤 수는 얼마일까요?`,x)},
+ ()=>{for(;;){const a=R(1,9),c=R(0,9),d=R(0,9),b=a*1000+R(120,970);const ok=[0,1,2,3,4,5,6,7,8,9].filter(x=>a*1000+x*100+c*10+d<b);if(ok.length>=2&&ok.length<=9)return R(0,1)?N('□ 안에 들어갈 수 있는 숫자 중 가장 큰 숫자는?',Math.max(...ok),ex(`${a}${BOX}${c}${d} &lt; ${b}`)):N('□ 안에 들어갈 수 있는 숫자는 모두 몇 개일까요?',ok.length,ex(`${a}${BOX}${c}${d} &lt; ${b}`))}}
+]},
+{id:'h8',sem:2,name:'곱셈구구',e:'🤖',theme:'robot',lv:['6·7·8·9단','□ 구하기','곱이 같은 식','곱셈과 덧셈·뺄셈','곱셈구구 이야기'],gen:[
+ ()=>{const a=R(6,9),b=R(2,9);return N('곱셈구구 고수 도전!',a*b,ex(`${a} × ${b} = ${QB}`))},
+ ()=>{const a=R(2,9),b=R(2,9);return R(0,1)?N('□ 안에 알맞은 수는?',b,ex(`${a} × ${BOX} = ${a*b}`)):N('□ 안에 알맞은 수는?',a,ex(`${BOX} × ${b} = ${a*b}`))},
+ ()=>{const PR=[[2,6,3,4],[2,8,4,4],[2,9,3,6],[3,8,4,6],[4,9,6,6],[2,4,1,8],[2,3,1,6],[2,10,4,5],[3,10,5,6],[3,4,2,6],[2,7,1,14]].filter(x=>Math.max(...x)<=9);const[a,b,c,d]=P(PR),p=a*b;const wr=[];for(let x=2;x<=9;x++)for(let y=x;y<=9;y++){const q=x*y;if(q!==p&&Math.abs(q-p)<=4)wr.push(`${x} × ${y}`)}return C(`${a} × ${b}와(과) 곱이 같은 것은 어느 것일까요?`,`${c} × ${d}`,SH(wr))},
+ ()=>{const a=R(3,9),b=R(3,9),c=R(2,20);return R(0,1)?N('계산해 보세요.',a*b+c,ex(`${a} × ${b} + ${c} = ${QB}`)):N('계산해 보세요.',a*b-Math.min(c,a*b-1),ex(`${a} × ${b} − ${Math.min(c,a*b-1)} = ${QB}`))},
+ ()=>{const k=R(0,2);if(k===0){const x=R(3,9),m=R(3,9);return N(`어떤 수에 ${m}을(를) 곱해야 할 것을 잘못하여 더했더니 ${x+m}이(가) 되었어요. 바르게 계산하면 얼마일까요?`,x*m)}if(k===1){const n=R(5,9),r=R(3,8),k2=R(1,n-1);return N(`의자 한 줄에 ${n}명씩 ${r}줄에 앉고, ${k2}명이 서 있어요. 모두 몇 명일까요?`,n*r+k2)}const a=R(2,6);return N(`문어 🐙 ${a}마리의 다리는 모두 몇 개일까요? (문어 다리는 8개)`,8*a)}
+]},
+{id:'h9',sem:2,name:'길이 재기 (m)',e:'📐',theme:'train',lv:['0에 주의!','받아올림 있는 합','받아내림 있는 차','가장 긴 길이','m 이야기 문제'],gen:[
+ ()=>{if(R(0,1)){const a=R(1,9),b=R(1,9);return N(`${a}m ${b}cm는 몇 cm일까요?`,a*100+b,ex(`${a}m ${b}cm = ${QB}cm`))}const a=R(1,9),b=R(1,9);return C(`${a*100+b}cm는 몇 m 몇 cm일까요?`,fm(a,b),[fm(a,b*10),`${a*10}m ${b}cm`,fm(a+1,b)],ex(`${a*100+b}cm`))},
+ ()=>{let a1,a2,b1,b2;do{a1=R(1,4);a2=R(1,4);b1=R(20,95);b2=R(20,95)}while(b1+b2<105);const t=(a1+a2)*100+b1+b2,m=Math.floor(t/100),c=t%100;return C('두 길이를 더하면?',fm(m,c),[fm(m-1,b1+b2-100+0),fm(m-1,(c+10)%100||10),fm(m+1,c),`${a1+a2}m ${b1+b2}cm`].filter(x=>x!==fm(m,c)),ex(`${fm(a1,b1)} + ${fm(a2,b2)}`))},
+ ()=>{let a1,a2,b1,b2;do{a1=R(3,8);a2=R(1,a1-1);b1=R(5,60);b2=R(b1+5,95)}while(a1*100+b1<=a2*100+b2);const t=a1*100+b1-(a2*100+b2),m=Math.floor(t/100),c=t%100;return C('두 길이의 차는?',fm(m,c),[fm(m+1,c),fm(m,b2-b1),fm(m+1,b2-b1)],ex(`${fm(a1,b1)} − ${fm(a2,b2)}`))},
+ ()=>{const a=R(1,3),b=R(2,9);const vals=SH([[a*100+b*10,fm(a,b*10)],[a*100+b,fm(a,b)],[a*100+b*10+R(1,8),`${0}`]]);vals[vals.findIndex(v=>v[1]==='0')][1]=`${vals.find(v=>v[1]==='0')[0]}cm`;const mx=vals.reduce((p,v)=>v[0]>p[0]?v:p);return C('가장 긴 길이는 어느 것일까요?',mx[1],vals.filter(v=>v!==mx).map(v=>v[1]))},
+ ()=>{const k=R(0,2);if(k===0){const t=R(3,6),u=R(110,t*100-30);return C(`리본 ${t}m 중에서 ${fm(Math.floor(u/100),u%100)}를 썼어요. 남은 리본은?`,fm(Math.floor((t*100-u)/100),(t*100-u)%100),[fm(Math.floor((t*100-u)/100)+1,(t*100-u)%100),fm(t-Math.floor(u/100),u%100),fm(Math.floor((t*100-u)/100),((t*100-u)%100+10)%100||5)])}if(k===1){const a=R(1,1),b=R(10,40),n=R(2,3),t=(a*100+b)*n;return C(`양팔을 벌린 길이가 ${fm(a,b)}예요. 이 길이로 ${n}번 잰 길이는?`,fm(Math.floor(t/100),t%100),[fm(Math.floor(t/100)+1,t%100),fm(n,b),fm(Math.floor(t/100),(t%100+10)%100||5)])}const a=R(120,180),b=R(100,a-10);return N(`형의 키는 ${fm(1,a-100)}, 동생의 키는 ${fm(1,b-100)}예요. 형이 몇 cm 더 클까요?`,a-b)}
+]},
+{id:'h10',sem:2,name:'시각과 시간',e:'⏰',theme:'stars',lv:['1분 단위 시계','몇 시 몇 분 전','걸린 시간','오전·오후와 날짜','달력 박사'],gen:[
+ ()=>{const h=R(1,12);let m;do{m=R(1,59)}while(m%5===0);return C('시계가 가리키는 시각은?',tstr(h,m),[tstr(h,m<59?m+1:m-2),tstr(h%12+1,m),tstr(h,m>=5?m-5:m+5)],clock(h,m))},
+ ()=>{const h=R(1,11),m=P([40,45,50,55]),nh=h+1;return C('시계의 시각을 "몇 시 몇 분 전"으로 말하면?',`${nh}시 ${60-m}분 전`,[`${h}시 ${60-m}분 전`,`${nh}시 ${m}분 전`,`${nh}시 ${60-m+5}분 전`],clock(h,m))},
+ ()=>{const h=R(1,9),m=10*R(0,5),d=10*R(4,15),e=h*60+m+d;return N(`${tstr(h,m)}부터 ${tstr(Math.floor(e/60),e%60)}까지는 몇 분일까요?`,d)},
+ ()=>{const k=R(0,3);if(k===0){const s=R(7,11),e=R(1,6);return N(`오전 ${s}시부터 오후 ${e}시까지는 몇 시간일까요?`,12-s+e)}if(k===1){const d=R(2,3);return N(`${d}일은 몇 시간일까요?`,24*d)}if(k===2){const w=R(1,3),d=R(1,6);return N(`${w}주일 ${d}일은 며칠일까요?`,7*w+d)}const mo=R(13,35);return C(`${mo}개월은 몇 년 몇 개월일까요?`,`${Math.floor(mo/12)}년 ${mo%12}개월`.replace(' 0개월',''),[`${Math.floor(mo/12)+1}년 ${mo%12}개월`,`${Math.floor(mo/12)}년 ${(mo%12+2)%12}개월`,`${mo-12}년`])},
+ ()=>{const k=R(0,2);if(k===0){const w=R(0,6),d=R(8,30);return C(`어느 달의 1일은 ${WD[w]}이에요. 같은 달 ${d}일은 무슨 요일일까요?`,WD[(w+d-1)%7],SH(WD.filter((_,i)=>i!==(w+d-1)%7)))}if(k===1){const mo=P([1,3,5,7,8,10,12]);return C('다음 중 날수가 31일인 달은?',`${mo}월`,SH(['2월','4월','6월','9월','11월']))}const d=R(20,28);const t=d+7,mo=P([[3,31],[5,31],[4,30],[6,30]]);const nd=t>mo[1]?`${mo[0]+1}월 ${t-mo[1]}일`:`${mo[0]}월 ${t}일`;return C(`${mo[0]}월 ${d}일부터 1주일 뒤는 몇 월 며칠일까요?`,nd,[`${mo[0]}월 ${t}일`,`${mo[0]+1}월 ${t-mo[1]+1}일`,`${mo[0]+1}월 ${Math.max(1,t-mo[1]-1)}일`,`${mo[0]}월 ${d+6}일`].filter(x=>x!==nd))}
+]},
+{id:'h11',sem:2,name:'표와 그래프',e:'📊',theme:'ocean',lv:['합계로 빈칸 찾기','첫째와 둘째의 차','조건에 맞는 것 세기','두 빈칸 추리','그래프 종합'],gen:[
+ ()=>{const T=P(TBS),cnt=[...Array(4)].map(()=>R(2,12)),k=R(0,3);return N(`${jo(T.c[k][1],'을','를')} 좋아하는 학생은 몇 명일까요?`,cnt[k],table(T.c,cnt,k,true))},
+ ()=>{const T=P(TBS),cnt=SH([2,3,4,5,6,7,8,9,10,11]).slice(0,4);const s=[...cnt].sort((a,b)=>b-a);return N('가장 많은 것은 두 번째로 많은 것보다 몇 명 더 많을까요?',s[0]-s[1],table(T.c,cnt))},
+ ()=>{const T=P(TBS),cnt=[...Array(4)].map(()=>R(1,7)),n=R(2,5);return N(`좋아하는 학생이 ${n}명보다 많은 것은 몇 가지일까요?`,cnt.filter(x=>x>n).length,graph(T.c,cnt))},
+ ()=>{for(;;){const T=P(TBS),cnt=[...Array(4)].map(()=>R(2,10));const[i,j]=SH([0,1,2,3]);if(cnt[i]<=cnt[j])continue;const d=cnt[i]-cnt[j];const tb=table(T.c,cnt.map((v,x)=>x===i||x===j?-1:v),-1,false).replace(/>-1</g,'>'+QB+'<');const tot=cnt.reduce((a,b)=>a+b,0);return N(`조사한 학생은 모두 ${tot}명이에요. ${jo(T.c[i][1],'은','는')} ${T.c[j][1]}보다 ${d}명 더 많아요. ${jo(T.c[i][1],'을','를')} 좋아하는 학생은 몇 명일까요?`,cnt[i],tb)}},
+ ()=>{const T=P(TBS),cnt=SH([1,2,3,4,5,6,7]).slice(0,4);return R(0,1)?N('그래프를 보고 조사한 학생은 모두 몇 명인지 구해 보세요.',cnt.reduce((a,b)=>a+b,0),graph(T.c,cnt)):N('가장 많은 것과 가장 적은 것의 학생 수를 더하면 몇 명일까요?',Math.max(...cnt)+Math.min(...cnt),graph(T.c,cnt))}
+]},
+{id:'h12',sem:2,name:'규칙 찾기',e:'🔁',theme:'castle',lv:['번갈아 커지는 수','덧셈표','곱셈표','자라는 모양','달력과 시간 규칙'],gen:[
+ ()=>{const k=R(0,2);if(k===0){const s=R(1,10),a=R(1,3),b=R(4,5);const v=[s];for(let i=1;i<6;i++)v.push(v[i-1]+(i%2?a:b));return N('규칙을 찾아 다음에 올 수를 써 보세요.',v[5]+a,seq(v.map(String).concat('?')))}if(k===1){const s=P([1,2,3]);const v=[s,s*2,s*4,s*8];return N('규칙을 찾아 다음에 올 수를 써 보세요.',s*16,seq(v.map(String).concat('?')))}const s=R(60,99),st=P([3,4,6,7]);const v=[0,1,2,3,4].map(i=>s-i*st);return N('규칙을 찾아 다음에 올 수를 써 보세요.',s-5*st,seq(v.map(String).concat('?')))},
+ ()=>{const r0=R(1,6),c0=R(1,6),rs=[r0,r0+2,r0+4],cs=[c0,c0+3,c0+6];if(R(0,1)){const i=R(0,2),j=R(0,2);return N('덧셈표에서 ? 에 알맞은 수는?',rs[i]+cs[j],optab(rs,cs,'+',['cell',i,j]))}const j=R(0,2);return N('덧셈표의 ? 에 알맞은 수는?',cs[j],optab(rs,cs,'+',['col',j]))},
+ ()=>{const rs=SH([2,3,4,5,6,7,8,9]).slice(0,3).sort((a,b)=>a-b),cs=SH([2,3,4,5,6,7,8,9]).slice(0,3).sort((a,b)=>a-b);if(R(0,1)){const i=R(0,2),j=R(0,2);return N('곱셈표에서 ? 에 알맞은 수는?',rs[i]*cs[j],optab(rs,cs,'×',['cell',i,j]))}const j=R(0,2);return N('곱셈표의 ? 에 알맞은 수는?',cs[j],optab(rs,cs,'×',['col',j]))},
+ ()=>{const k=R(0,2);if(k===0)return N('🔵 구슬을 1개, 3개, 6개, 10개… 규칙대로 놓아요. 다음은 몇 개일까요?',15,seq(['1','3','6','10','?']));if(k===1)return N('🟦 정사각형 모양으로 1개, 4개, 9개, 16개… 놓아요. 다음은 몇 개일까요?',25,seq(['1','4','9','16','?']));const s=R(2,4),d=R(3,5);return N(`성냥개비로 집 모양을 이어 만들어요. ${s}개, ${s+d}개, ${s+2*d}개… 이렇게 늘어나면 다섯째에는 몇 개일까요?`,s+4*d,seq([s,s+d,s+2*d,'…'].map(String)))},
+ ()=>{const k=R(0,3);if(k===0)return N('달력에서 아래로 한 칸 내려가면 날짜가 몇씩 커질까요?',7,emo(['📅']));if(k===1){const d=R(1,9);return N(`달력에서 ${d}일 바로 오른쪽 아래(↘) 칸은 며칠일까요?`,d+8,emo(['📅']))}if(k===2){const d=R(15,30);return N(`달력에서 ${d}일 바로 위 칸은 며칠일까요?`,d-7,emo(['📅']))}const h=R(7,9),m=P([0,5,10]),g=P([15,20,25]),n=R(3,5),t=h*60+m+g*(n-1);return C(`버스가 ${tstr(h,m)}에 처음 출발하고 ${g}분마다 출발해요. ${n}번째 버스는 몇 시 몇 분에 출발할까요?`,tstr(Math.floor(t/60),t%60),[tstr(Math.floor((t+g)/60),(t+g)%60),tstr(Math.floor((t-g)/60),(t-g)%60),tstr(Math.floor((t+5)/60),(t+5)%60)])}
+]}
+];
+
+
+/* ---------- 소리 ---------- */
+let AC=null,master=null,nbuf=null;let soundOn=save.sound!==false,voiceOn=save.voice!==false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination)}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+document.addEventListener('pointerdown',()=>{ac()},{passive:true});
+function tone(f,t,d,type='triangle',v=.2,f2){const c=ac();if(!c||!soundOn)return;const o=c.createOscillator(),g=c.createGain();o.type=type;const s=c.currentTime+t;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.05)}
+function noise(t,d,v=.15,hp=1000,lp=0){const c=ac();if(!c||!soundOn)return;if(!nbuf){nbuf=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=nbuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=c.createBufferSource();s.buffer=nbuf;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=hp;s.connect(f);let last=f;if(lp){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;f.connect(l);last=l}const g=c.createGain(),st=c.currentTime+t;g.gain.setValueAtTime(v,st);g.gain.exponentialRampToValueAtTime(.0001,st+d);last.connect(g);g.connect(master);s.start(st,Math.random()*.4);s.stop(st+d+.05)}
+const NF=n=>440*Math.pow(2,(n-69)/12);
+const S={
+ correct(){const r=P([60,62,65,67]);[0,4,7,12].forEach((k,i)=>{tone(NF(r+12+k),i*.07,.3,'triangle',.22);tone(NF(r+24+k),i*.07,.2,'square',.035)});[0,4,7,12].forEach((k,i)=>tone(NF(r+36+k),.32+i*.045,.3,'sine',.08));noise(.3,.25,.05,7000)},
+ combo(){[0,2,4,5,7,9,11,12,16,19,24].forEach((k,i)=>tone(NF(72+k),i*.045,.2,'square',.06));noise(.5,1,.13,6000);tone(NF(84),.5,.7,'triangle',.18);tone(NF(88),.5,.7,'triangle',.12)},
+ wrong(){tone(330,0,.17,'sine',.07,245)},
+ tap(){tone(880,0,.04,'sine',.04)},
+ fanfare(){for(let i=0;i<6;i++)noise(i*.06,.05,.12,2500);
+  [[67,0,.1],[67,.12,.1],[67,.24,.1],[72,.36,.5],[67,.9,.14],[72,1.05,.14],[76,1.2,.14],[79,1.35,1]].forEach(([n,t,d])=>{tone(NF(n),t,d+.05,'sawtooth',.08);tone(NF(n),t,d+.05,'square',.05);tone(NF(n+12),t,d,'triangle',.06)});
+  [[48,.36,.55],[52,.36,.55],[55,.36,.55],[48,1.35,1.1],[52,1.35,1.1],[55,1.35,1.1],[60,1.35,1.1]].forEach(([n,t,d])=>tone(NF(n),t,d,'triangle',.08));
+  [.36,1.35].forEach(t=>{noise(t,1.3,.16,6000);tone(120,t,.3,'sine',.4,45)});
+  [84,88,91,96,100,103,108,112].forEach((n,i)=>tone(NF(n),2.4+i*.06,.35,'sine',.07))},
+ sfx(k){switch(k){
+  case'drop':tone(1000,0,.25,'sine',.1,300);tone(220,.26,.12,'sine',.25,90);break;
+  case'clank':noise(0,.12,.18,1500);tone(240,0,.12,'square',.07,180);tone(1400,.06,.12,'triangle',.06);break;
+  case'boing':tone(220,0,.28,'sine',.2,700);break;
+  case'whoosh':noise(0,.6,.12,400,3000);tone(200,0,.6,'sawtooth',.03,900);break;
+  case'crack':noise(0,.05,.3,2000);noise(.08,.05,.22,3000);noise(.15,.04,.15,3500);break;
+  case'blub':tone(300,0,.12,'sine',.2,900);tone(500,.13,.1,'sine',.13,1300);break;
+  case'choo':noise(0,.2,.18,500,2500);noise(.24,.2,.18,500,2500);tone(NF(76),.5,.35,'square',.04);tone(NF(79),.5,.35,'square',.04);break;
+  case'pop':tone(500,0,.09,'sine',.22,1500);break;
+  case'vroom':tone(80,0,.55,'sawtooth',.08,280);tone(82,0,.55,'square',.04,290);break;
+  case'thunk':tone(170,0,.16,'sine',.35,70);noise(0,.05,.1,800);break;
+  case'sprout':[0,5,9,12].forEach((k,i)=>tone(NF(84+k),i*.05,.16,'sine',.08));break;
+  case'twinkle':[0,7,12,19].forEach((k,i)=>tone(NF(88+k),i*.06,.35,'sine',.06));break;
+  case'roar':tone(150,0,.8,'sawtooth',.12,60);noise(0,.7,.1,150,1200);break;
+ }}
+};
+function say(t){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;u.pitch=1.4;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- 색종이 ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};addEventListener('resize',fit);fit();
+const CC=['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff7b54','#4cc9f0','#ff006e'];
+function burst(x,y,n,sp=1){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(3+Math.random()*7)*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5*sp,g:.3,r:5+Math.random()*6,c:P(CC),rot:Math.random()*6,vr:Math.random()*.3-.15,life:80+Math.random()*50})}if(!raf)loop()}
+function rain(n){for(let i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight,vx:Math.random()*2-1,vy:2+Math.random()*3,g:.03,r:6+Math.random()*7,c:P(CC),rot:0,vr:Math.random()*.3-.15,life:400});if(!raf)loop()}
+function loop(){const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):0}
+
+/* ---------- 게임 무대 12가지 ---------- */
+const FRUITS=['🍎','🍊','🍋','🍇','🍓','🍑','🍒','🍐','🍉','🍍','🥝','🍌'];
+const ROBOT=[['왼발','left:19%;top:91%;width:25%;height:8%;background:#1d3557;border-radius:12px 12px 6px 6px'],['오른발','left:56%;top:91%;width:25%;height:8%;background:#1d3557;border-radius:12px 12px 6px 6px'],['왼다리','left:27%;top:70%;width:12%;height:22%;background:linear-gradient(90deg,#8d99ae,#d9e0ea,#8d99ae);border-radius:6px'],['오른다리','left:61%;top:70%;width:12%;height:22%;background:linear-gradient(90deg,#8d99ae,#d9e0ea,#8d99ae);border-radius:6px'],['허리 벨트','left:23%;top:63%;width:54%;height:8%;background:#ffb703;border-radius:6px;box-shadow:inset 0 -4px 0 #0002'],['몸통','left:21%;top:36%;width:58%;height:29%;background:linear-gradient(#ef233c,#c1121f);border-radius:14px'],['가슴 판','left:31%;top:40%;width:38%;height:19%;background:#edf2f4;border-radius:10px'],['에너지 코어','left:42%;top:43.5%;width:16%;height:12%;background:radial-gradient(#fff,#4cc9f0 55%,#0077b6);border-radius:50%;box-shadow:0 0 14px #4cc9f0'],['왼쪽 어깨','left:7%;top:34%;width:19%;height:11%;background:#1d3557;border-radius:12px'],['오른쪽 어깨','left:74%;top:34%;width:19%;height:11%;background:#1d3557;border-radius:12px'],['왼팔','left:11%;top:44%;width:11%;height:20%;background:linear-gradient(90deg,#8d99ae,#d9e0ea,#8d99ae);border-radius:6px'],['오른팔','left:78%;top:44%;width:11%;height:20%;background:linear-gradient(90deg,#8d99ae,#d9e0ea,#8d99ae);border-radius:6px'],['왼 주먹','left:7.5%;top:62%;width:18%;height:11%;background:#1d3557;border-radius:50%'],['오른 주먹','left:74.5%;top:62%;width:18%;height:11%;background:#1d3557;border-radius:50%'],['목','left:43%;top:31%;width:14%;height:6%;background:#8d99ae'],['머리','left:28%;top:11%;width:44%;height:21%;background:linear-gradient(#4361ee,#3a0ca3);border-radius:16px 16px 12px 12px'],['눈','left:33%;top:15.5%;width:34%;height:8%;background:radial-gradient(circle at 27% 50%,#4cc9f0 0 22%,transparent 26%),radial-gradient(circle at 73% 50%,#4cc9f0 0 22%,transparent 26%),#0b132b;border-radius:20px'],['입','left:41%;top:26%;width:18%;height:3%;background:#edf2f4;border-radius:4px'],['안테나','left:48%;top:2%;width:4%;height:10%;background:#8d99ae'],['번개 날개','left:-2%;top:28%;width:104%;height:34%;background:linear-gradient(#ffd60a,#ff9f1c);clip-path:polygon(0 8%,30% 45%,50% 22%,70% 45%,100% 8%,88% 100%,62% 70%,38% 70%,12% 100%);z-index:1']];
+const SEA=['🐠','🐟','🐡','🦀','🐙','🐬','🐳','🦑','🐢','🦞','🦐','🐋','🦈','🐚','🪼','🐠','🦭','🐟','🐡','🐙'];
+const FLW=['🌷','🌻','🌹','🌼','🌸','🌺','💐','🪻'];
+const CARGO=['🍎','🎁','🧸','⚽','🍉','📦','🐥','🎈','🍩','🚗'];
+const SCP=['#ffafcc','#ffd6a5','#caffbf','#9bf6ff','#bdb2ff','#fdffb6','#ff8fab','#a0c4ff'];
+const BCOL=['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff924c'];
+const carSVG=(c,t)=>`<svg viewBox="0 0 120 62"><rect x="8" y="24" width="104" height="22" rx="10" fill="${c}"/><path d="M34 24 L48 8 H80 L94 24Z" fill="${c}"/><rect x="52" y="12" width="24" height="11" rx="3" fill="#cdeffd"/><circle cx="108" cy="32" r="4" fill="#ffe66d"/><circle cx="32" cy="48" r="11" fill="#222"/><circle cx="90" cy="48" r="11" fill="#222"/><circle cx="32" cy="48" r="4" fill="#bbb"/><circle cx="90" cy="48" r="4" fill="#bbb"/><text x="62" y="41" font-size="13" text-anchor="middle" fill="#fff" font-family="sans-serif">${t}</text></svg>`;
+
+const THEMES={
+ fruit:{name:'과일 바구니 채우기',ico:'🧺',done:'과일 바구니 완성!',sfx:'drop',bg:'linear-gradient(#bde0fe,#e7f9d0 65%,#9bd770)',g:'linear-gradient(135deg,#ff8c42,#ff3c38)',desc:'맞힐 때마다 과일이 툭! 떨어져 바구니에 쏙 들어가요.',
+  init(st){mk(st,'sun');mk(st,'cloud','','left:10%;top:10%');mk(st,'cloud','','left:52%;top:5%;transform:scale(.8)');mk(st,'tree','🌳','left:1%;bottom:22%');mk(st,'tree','🌳','right:1%;bottom:24%');mk(st,'basket');this.slots=[];[7,6,4,3].forEach((c,r)=>{for(let j=0;j<c;j++)this.slots.push([50+(j-(c-1)/2)*7.6,26+r*8.5])})},
+  step(st,i){const[x,b]=this.slots[i-1];const f=mk(st,'fruit',P(FRUITS),`left:${R(15,85)}%;bottom:104%`);setTimeout(()=>{f.style.left=x+'%';f.style.bottom=b+'%'},40)},
+  finale(st){st.querySelectorAll('.fruit').forEach((f,i)=>f.style.animation=`hop .5s ${i*.04}s 4`)}},
+ castle:{name:'도형 블록 성 쌓기',ico:'🏰',done:'블록 성 완성!',sfx:'thunk',bg:'linear-gradient(#a2d2ff,#e0f0ff 80%)',g:'linear-gradient(135deg,#8338ec,#3a86ff)',desc:'맞힐 때마다 도형 블록이 쿵! 쌓여 멋진 성이 돼요.',
+  init(st){mk(st,'ground');this.g=mk(st,'cgrid');this.cells=[];for(let i=0;i<20;i++){const r=Math.floor(i/5),c=i%5;const cls=r===3?(c%2?' circ':' tri'):'';this.cells.push(mk(this.g,'blk'+cls,'',`left:${c*20}%;bottom:${r*25}%;--c:${BCOL[(r*2+c)%BCOL.length]}`))}this.layout(st)},
+  layout(st){if(!this.g)return;const s=Math.min(st.clientWidth*.7/5,st.clientHeight*.72/4);this.g.style.width=s*5+'px';this.g.style.height=s*4+'px'},
+  step(st,i){this.cells[i-1].classList.add('on')},
+  finale(st){mk(this.g,'door');this.cells.slice(15).forEach((c,k)=>{if(k%2===0)mk(c,'flag','🚩')});for(let k=0;k<3;k++)mk(st,'zap','🎆',`left:${10+k*35}%;top:${R(4,18)}%`)}},
+ peng:{name:'펭귄 남극 탐험',ico:'🐧',done:'이글루 도착!',sfx:'boing',bg:'linear-gradient(#0b3d91,#3a7bd5 45%,#9bd3f7)',g:'linear-gradient(135deg,#00b4d8,#0077b6)',desc:'맞힐 때마다 펭귄이 얼음을 폴짝! 물고기를 모아 이글루까지 가요.',
+  init(st){mk(st,'aurora');this.pos=[];for(let k=0;k<20;k++){const r=Math.floor(k/5);let c=k%5;if(r%2)c=4-c;const x=12+c*19,y=5+r*19;this.pos.push([x,y]);mk(st,'floe','<span class="fish">🐟</span>',`left:${x}%;bottom:${y}%`)}this.ig=mk(st,'igloo','🛖','left:36%;bottom:80%');this.p=mk(st,'peng','🐧','left:3%;bottom:2%');this.c=mk(st,'cnt','🐟 0')},
+  step(st,i){const[x,y]=this.pos[i-1];this.p.style.left=x+'%';this.p.style.bottom=(y+3)+'%';this.p.classList.remove('jump');void this.p.offsetWidth;this.p.classList.add('jump');const f=st.querySelectorAll('.fish')[i-1];setTimeout(()=>f.classList.add('got'),300);this.c.textContent='🐟 '+i},
+  finale(st){this.p.style.left='46%';this.p.style.bottom='80%';mk(st,'zap','🚩','left:52%;top:2%');st.classList.add('party')}},
+ train:{name:'칙칙폭폭 기차 만들기',ico:'🚂',done:'기차 완성! 출발!',sfx:'choo',bg:'linear-gradient(#ffe5ec,#fff1c1 60%)',g:'linear-gradient(135deg,#f72585,#b5179e)',desc:'맞힐 때마다 기차 칸이 하나씩 연결되고 짐을 실어요.',
+  init(st){mk(st,'hills');mk(st,'rail');this.t=mk(st,'trainw');mk(this.t,'eng','🚂');this.n=0;this.layout(st)},
+  layout(st){if(!this.t)return;const fs=Math.max(16,Math.min(64,st.clientWidth*.9/((this.n+1)*1.2)));this.t.style.fontSize=fs+'px'},
+  step(st,i){this.n=i;mk(this.t,'car',`<b>${P(CARGO)}</b>🚃`);this.layout(st);mk(st,'puff','💨','left:3%;bottom:40%')},
+  finale(st){this.t.classList.add('go');for(let k=0;k<5;k++)setTimeout(()=>mk(st,'puff','💨',`left:${R(5,80)}%;bottom:${R(30,60)}%`),k*300)}},
+ egg:{name:'공룡알 부화시키기',ico:'🦖',done:'아기 공룡 탄생!',sfx:'crack',bg:'linear-gradient(#caffbf,#fdffb6)',g:'linear-gradient(135deg,#43aa8b,#90be6d)',desc:'맞힐 때마다 공룡알에 금이 쩍! 20번이면 아기 공룡이 나와요.',
+  init(st){mk(st,'zap','🌴','left:3%;bottom:20%;animation:none');mk(st,'zap','🌋','right:3%;bottom:30%;animation:none');this.d=mk(st,'dino','🦖');const z=[];for(let j=0;j<=20;j++)z.push([30+j*7,124+(j%2?-13:13)]);this.z=z;const zs=z.map(p=>p.join(',')).join(' ');
+   const egg='<ellipse cx="100" cy="130" rx="72" ry="96" fill="#fff8e7" stroke="#e9c46a" stroke-width="4"/><circle cx="70" cy="90" r="9" fill="#90be6d"/><circle cx="125" cy="70" r="7" fill="#f9844a"/><circle cx="140" cy="170" r="11" fill="#90be6d"/><circle cx="65" cy="180" r="7" fill="#f9844a"/>';
+   this.e=mk(st,'egg',`<svg viewBox="0 0 200 240" width="100%" height="100%" style="max-height:none"><defs><clipPath id="ct"><polygon points="0,0 200,0 200,124 ${[...z].reverse().map(p=>p.join(',')).join(' ')} 0,124"/></clipPath><clipPath id="cb"><polygon points="0,240 200,240 200,124 ${[...z].reverse().map(p=>p.join(',')).join(' ')} 0,124"/></clipPath></defs><g clip-path="url(#cb)">${egg}</g><g class="top"><g clip-path="url(#ct)">${egg}</g></g><polyline class="ck" points="" fill="none" stroke="#6b4226" stroke-width="4" stroke-linejoin="round"/></svg>`);mk(st,'nest');this.ck=this.e.querySelector('.ck')},
+  step(st,i){this.ck.setAttribute('points',this.z.slice(0,i+1).map(p=>p.join(',')).join(' '));this.e.classList.remove('wob');void this.e.offsetWidth;this.e.classList.add('wob')},
+  finale(st){this.ck.style.display='none';st.classList.add('party');setTimeout(()=>S.sfx('roar'),600)}},
+ ocean:{name:'바닷속 친구 모으기',ico:'🐠',done:'바닷속 보물 발견!',sfx:'blub',bg:'linear-gradient(#48cae4,#0077b6 70%,#023e8a)',g:'linear-gradient(135deg,#0096c7,#023e8a)',desc:'맞힐 때마다 바다 친구가 한 마리씩 헤엄쳐 와요.',
+  init(st){for(let k=0;k<8;k++)mk(st,'bub','',`left:${R(3,95)}%;animation-delay:${k*.6}s;animation-duration:${R(4,7)}s`);mk(st,'sand');['8%','30%','70%','90%'].forEach(l=>mk(st,'weed','🌿',`left:${l}`))},
+  step(st,i){mk(st,'sea',`<span style="--d:${R(200,420)}%;--t:${R(4,7)}s">${SEA[i-1]}</span>`,`left:${R(3,55)}%;top:${R(8,70)}%`)},
+  finale(st){['💎','👑','💰','💎'].forEach((g,k)=>mk(st,'gem',g,`left:${15+k*20}%;animation-delay:${k*.2}s`))}},
+ ice:{name:'아이스크림 탑 쌓기',ico:'🍦',done:'아이스크림 탑 완성!',sfx:'pop',bg:'linear-gradient(#fff0f6,#ffe5ec)',g:'linear-gradient(135deg,#ff8fab,#fb6f92)',desc:'맞힐 때마다 아이스크림이 한 스쿱씩! 콘 4개를 높이 쌓아요.',
+  init(st){mk(st,'shop');this.cols=[];for(let k=0;k<4;k++){const w=mk(st,'cone-w','',`left:${14+k*24}%`);mk(w,'cone');this.cols.push(mk(w,'stack'))}this.layout(st)},
+  layout(st){st.style.setProperty('--sw',Math.min(st.clientWidth*.17,st.clientHeight*.15)+'px')},
+  step(st,i){mk(this.cols[Math.floor((i-1)/5)],'scoop','',`--c:${P(SCP)}`)},
+  finale(){this.cols.forEach(c=>mk(c,'cherry','🍒'))}},
+ robot:{name:'번개로봇 조립하기',ico:'🤖',done:'번개로봇 완성!',sfx:'clank',bg:'radial-gradient(circle at 50% 40%,#3d5a80,#1b263b)',g:'linear-gradient(135deg,#e63946,#1d3557)',desc:'맞힐 때마다 로봇 부품이 철컥! 20개를 모으면 번개로봇이 깨어나요.',
+  init(st){mk(st,'grid');this.r=mk(st,'robot');this.ps=ROBOT.map(([n,css],k)=>mk(this.r,'rp'+(k===16?' eyes':''),k===18?'<i class="ball"></i>':'',css));this.t=mk(st,'tag','🔧 부품 0 / 20')},
+  step(st,i){this.ps[i-1].classList.add('on');this.t.textContent=`🔧 ${ROBOT[i-1][0]} 장착! (${i}/20)`},
+  finale(st){this.r.classList.add('alive');['⚡','⚡','✨','⚡'].forEach((z,k)=>mk(st,'zap',z,`left:${[6,80,12,74][k]}%;top:${[10,14,60,58][k]}%`))}},
+ rocket:{name:'로켓 우주여행',ico:'🚀',done:'달에 도착!',sfx:'whoosh',bg:'linear-gradient(#03045e,#240046 60%,#3c096c)',g:'linear-gradient(135deg,#3c096c,#5a189a)',desc:'맞힐 때마다 로켓이 슝! 지구에서 달까지 날아가요.',
+  init(st){this.s=mk(st,'starsL');mk(st,'earth');mk(st,'pl','🪐','left:8%;top:30%');mk(st,'pl','☄️','right:8%;top:50%');mk(st,'pl','🛰️','right:14%;top:18%');this.m=mk(st,'moon','🌕');this.k=mk(st,'rk','<span class="r">🚀</span><span class="f">🔥</span>','bottom:3%')},
+  step(st,i){this.k.style.bottom=(3+i*3.2)+'%';this.s.style.transform=`translateY(${i*2.2}%)`},
+  finale(st){this.k.style.bottom='64%';mk(st,'zap','🚩','left:56%;top:0%');mk(st,'zap','✨','left:36%;top:6%')}},
+ race:{name:'자동차 경주',ico:'🏎️',done:'1등으로 골인!',sfx:'vroom',bg:'#caf0f8',g:'linear-gradient(135deg,#f77f00,#d62828)',desc:'맞힐 때마다 내 자동차가 부릉! 라이벌보다 먼저 결승선으로!',
+  init(st){mk(st,'sky2');mk(st,'crowd','🙌🎉👏🙌🎉👏🙌🎉👏🙌🎉👏🙌🎉👏🙌🎉👏');this.rd=mk(st,'road','<div class="dash"></div>');mk(this.rd,'finish');this.me=mk(st,'rcar',carSVG('#e63946','나'),'left:2%;bottom:30%');this.rv=mk(st,'rcar',carSVG('#457b9d','친구'),'left:2%;bottom:10%')},
+  step(st,i){this.me.style.left=(2+i*3.9)+'%';this.rv.style.left=(2+i*3.4)+'%';this.rd.classList.remove('run');void this.rd.offsetWidth;this.rd.classList.add('run')},
+  finale(st){this.me.style.left='82%';mk(st,'trophy','🏆')}},
+ garden:{name:'꽃밭 가꾸기',ico:'🌷',done:'꽃밭 완성!',sfx:'sprout',bg:'linear-gradient(#d0f4de,#a9def9 0%,#e4f9d0 30%,#b7e4c7)',g:'linear-gradient(135deg,#52b788,#2d6a4f)',desc:'맞힐 때마다 꽃이 한 송이씩 활짝! 꽃밭을 가득 채워요.',
+  init(st){mk(st,'zap','☀️','right:4%;top:2%;animation:none');this.gg=mk(st,'gg');this.cells=[...Array(20)].map(()=>mk(this.gg,'gc'))},
+  step(st,i){mk(this.cells[i-1],'fl',P(FLW))},
+  finale(st){['🦋','🐝','🦋','🐞'].forEach((b,k)=>mk(st,'fly',b,`left:${5+k*18}%;top:${R(5,50)}%;animation-delay:${k*.4}s`))}},
+ stars:{name:'별자리 만들기',ico:'🌟',done:'하트 별자리 완성!',sfx:'twinkle',bg:'linear-gradient(#10002b,#240046 60%,#3c096c)',g:'linear-gradient(135deg,#240046,#7b2cbf)',desc:'맞힐 때마다 별이 반짝! 별을 이어 비밀 별자리를 완성해요.',
+  init(st){for(let k=0;k<25;k++)mk(st,'twk','',`left:${R(1,99)}%;top:${R(1,99)}%;animation-delay:${Math.random()}s`);mk(st,'moonS','🌙');const pts=this.pts=[];for(let k=0;k<20;k++){const t=k/20*Math.PI*2,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);pts.push([+(50+x*2.6).toFixed(1),+(47-y*2.6).toFixed(1)])}
+   this.w=mk(st,'skyw',`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><g class="ln"></g>${pts.map(p=>`<circle class="st" cx="${p[0]}" cy="${p[1]}" r="1.8"/>`).join('')}</svg>`);this.ln=this.w.querySelector('.ln');this.sts=this.w.querySelectorAll('.st')},
+  step(st,i){const k=i-1;this.sts[k].classList.add('on');if(k>0){const a=this.pts[k-1],b=this.pts[k];this.ln.insertAdjacentHTML('beforeend',`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`)}},
+  finale(st){const a=this.pts[19],b=this.pts[0];this.ln.insertAdjacentHTML('beforeend',`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);st.classList.add('party');for(let k=0;k<3;k++)mk(st,'shoot','',`top:${R(5,35)}%;left:${R(50,90)}%;animation-delay:${k*.4}s`)}}
+};
+
+/* ---------- 홈 화면 ---------- */
+const DIF=['도전 1','도전 2','고수','달인','챔피언'];
+let curU=UNITS.find(u=>u.id===save.sel)||UNITS[0];
+const starStr=n=>[0,1,2].map(i=>`<span class="${i<n?'':'x'}">⭐</span>`).join('');
+function renderTotal(){const t=Object.values(save.stars).reduce((a,b)=>a+b,0);$('#total').textContent='⭐ '+t+' / 180'}
+function renderTabs(){$('#tabs').innerHTML=[1,2].map(s=>`<div class="sem"><b>${s}학기</b>${UNITS.filter(u=>u.sem===s).map(u=>{const i=UNITS.indexOf(u)%6+1;return`<button class="pill${u===curU?' sel':''}" data-u="${u.id}" style="--c:${THEMES[u.theme].g.match(/#[0-9a-f]{6}/i)[0]}"><span class="e">${THEMES[u.theme].ico}</span><span>${u.name}<br><small>${i}단원</small></span></button>`}).join('')}</div>`).join('')}
+function renderUnit(){const u=curU,T=THEMES[u.theme];
+ $('#unit').innerHTML=`<div class="hero" style="--g:${T.g}"><div class="big">${T.ico}</div><div><div class="sub">${u.sem}학기 ${UNITS.indexOf(u)%6+1}단원</div><h2>${u.name}</h2><div class="sub">${T.desc}</div><span class="gm">🎮 게임: ${T.name}</span></div></div>
+ <div class="levels">${u.lv.map((d,i)=>`<button class="lv" data-lv="${i}" style="--c:${T.g.match(/#[0-9a-f]{6}/i)[0]}"><span class="n">${i+1}단계</span><span class="d">${d}</span><span class="t">${DIF[i]} · 20문제</span><span class="s">${starStr(save.stars[u.id+'-'+i]||0)}</span></button>`).join('')}</div>
+ <p class="note">심화 문제예요! 천천히 읽고 생각해 봐요. 틀리면 한 번 더 기회가 있어요. 🏆</p>`}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;S.tap();curU=UNITS.find(u=>u.id===b.dataset.u);save.sel=curU.id;persist();renderTabs();renderUnit()});
+$('#unit').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;S.tap();start(curU,+b.dataset.lv)});
+const setBtns=()=>{$('#sndBtn').textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐';$('#sndBtn').classList.toggle('off',!soundOn);$('#vocBtn').textContent=voiceOn?'🗣️ 칭찬 목소리':'🤐 목소리 꺼짐';$('#vocBtn').classList.toggle('off',!voiceOn)};
+$('#sndBtn').onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();setBtns();S.tap()};
+$('#vocBtn').onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();setBtns();if(voiceOn)say('좋아!')};
+
+/* ---------- 게임 진행 ---------- */
+const PRAISE=['최고야!','대단해!','천재다!','멋져!','완벽해!','우와!','잘했어!','짱이야!','정답!','훌륭해!'];
+let G=null;
+function makeQueue(u,lv,n){const q=[],seen=new Set();let guard=0;while(q.length<n&&guard++<400){const p=u.gen[lv]();const key=p.q+'|'+p.vis+'|'+p.ans;if(seen.has(key)&&guard<300)continue;seen.add(key);p.tries=0;q.push(p)}return q}
+function start(u,lv){const T=THEMES[u.theme];G={u,lv,T,q:makeQueue(u,lv,20),ok:0,combo:0,first:0,done:0,lock:false,inp:''};
+ $('#play').classList.add('on');document.body.style.overflow='hidden';$('#pTitle').textContent=`${T.ico} ${u.name} · ${lv+1}단계`;
+ const st=$('#stage');st.className='th-'+u.theme;st.style.background=T.bg;st.innerHTML='';st.style.removeProperty('--sw');
+ requestAnimationFrame(()=>{T.init(st);next()});upd()}
+function upd(){$('#pBar').style.width=(G.ok/20*100)+'%';$('#pTxt').textContent=`${G.ok} / 20`;const c=$('#combo');if(G.combo>=3){c.textContent=`🔥 ${G.combo}연속!`;c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}else c.classList.remove('on')}
+function next(){if(!G.q.length)G.q=makeQueue(G.u,G.lv,5);G.p=G.q.shift();G.inp='';G.lock=false;render()}
+function render(){const p=G.p;let h=`<div class="qtext">${p.q}</div>${p.vis?`<div class="qvis">${p.vis}</div>`:''}<div class="hint" id="hint"></div>`;
+ if(p.type==='num')h+=`<div class="ansrow"><div class="ans empty" id="ans">?</div></div><div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="del" data-k="d">⌫</button><button data-k="0">0</button><button class="ok" data-k="o">✔</button></div>`;
+ else h+=`<div class="choices" id="chs">${p.opts.map(o=>`<button data-c="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}</div>`;
+ $('#qp').innerHTML=h;$('#qp').scrollTop=0}
+function showInp(){const a=$('#ans');if(!a)return;a.textContent=G.inp||'?';a.classList.toggle('empty',!G.inp)}
+$('#qp').addEventListener('click',e=>{if(!G||G.lock)return;const k=e.target.closest('[data-k]'),c=e.target.closest('[data-c]');
+ if(k){const v=k.dataset.k;if(v==='d'){G.inp=G.inp.slice(0,-1);S.tap()}else if(v==='o'){if(G.inp)check(G.inp)}else if(G.inp.length<5){G.inp=(G.inp==='0'?'':G.inp)+v;S.tap()}showInp()}
+ else if(c&&!c.classList.contains('no'))check(c.dataset.c,c)});
+addEventListener('keydown',e=>{if(!G||G.lock||!$('#play').classList.contains('on')||G.p.type!=='num')return;if(/^[0-9]$/.test(e.key)&&G.inp.length<5){G.inp=(G.inp==='0'?'':G.inp)+e.key;showInp()}else if(e.key==='Backspace'){G.inp=G.inp.slice(0,-1);showInp()}else if(e.key==='Enter'&&G.inp)check(G.inp)});
+function check(v,btn){const p=G.p;const right=p.type==='num'?(+v===p.ans):(v===p.ans);
+ if(right){G.lock=true;G.ok++;G.combo++;if(p.tries===0)G.first++;if(!p.again)G.done++;
+  S.correct();setTimeout(()=>S.sfx(G.T.sfx),120);const word=P(PRAISE);setTimeout(()=>say(word),250);
+  const st=$('#stage');mk(st,'praise',word);const r=st.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.35,G.combo>=5?60:30);
+  if(btn)btn.style.background='#b9fbc0';else{const a=$('#ans');if(a){a.style.background='#b9fbc0';a.style.borderColor='#06d6a0'}}
+  G.T.step(st,G.ok);if(G.combo>0&&G.combo%5===0&&G.ok<20)setTimeout(()=>{S.combo();burst(innerWidth/2,innerHeight/2,80,1.4)},450);
+  upd();
+  if(G.ok>=20)setTimeout(finish,900);else setTimeout(next,1100)}
+ else{p.tries++;G.combo=0;upd();S.wrong();
+  if(btn){btn.classList.add('no');const ch=$('#chs');ch.classList.remove('bad');void ch.offsetWidth;ch.classList.add('bad')}else{const a=$('#ans');a.classList.remove('bad');void a.offsetWidth;a.classList.add('bad');G.inp='';setTimeout(showInp,350)}
+  if(p.tries<2){$('#hint').textContent=P(['한 번 더 생각해 볼까? 🤔','괜찮아, 다시 해 보자! 💪','천천히 다시 봐요 👀'])}
+  else{G.lock=true;G.done++;const ans=p.type==='num'?p.ans:p.ans;const box=document.createElement('div');box.className='reveal';box.innerHTML=`정답은 <b>${ans}</b> 이에요!<br><small style="font-size:18px">이 문제는 조금 뒤에 다시 나와요.</small><button>알겠어요 👍</button>`;
+   const pad=$('#pad')||$('#chs');pad.replaceWith(box);box.querySelector('button').onclick=()=>{S.tap();G.q.splice(Math.min(G.q.length,R(2,4)),0,Object.assign({},p,{tries:1,again:true}));next()}}}}
+function finish(){const st=$('#stage');G.T.finale(st);S.fanfare();rain(220);const r=st.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,120,1.6);mk(st,'banner',G.T.done);setTimeout(()=>say(G.T.done+' 축하해!'),600);
+ const rate=G.first/Math.max(1,G.done),stars=rate>=.9?3:rate>=.7?2:1;const key=G.u.id+'-'+G.lv;save.stars[key]=Math.max(save.stars[key]||0,stars);persist();renderTotal();
+ setTimeout(()=>showResult(stars),3300)}
+function showResult(stars){const{u,lv,T}=G;
+ $('#rbox').innerHTML=`<div class="e">${T.ico}</div><h3>${T.done}</h3><div class="rstars">${[0,1,2].map(i=>`<span class="${i<stars?'':'x'}" style="animation-delay:${.2+i*.25}s">⭐</span>`).join('')}</div><p>첫 번에 맞힌 문제 ${G.first} / ${G.done}개</p><div class="rbtns">${lv<4?`<button class="main" data-a="next">다음 단계로 ▶</button>`:''}<button data-a="again">한 번 더 하기 🔁</button><button data-a="home">단원 고르기 🏠</button></div>`;
+ $('#result').classList.add('on');[0,1,2].forEach(i=>{if(i<stars)setTimeout(()=>tone(NF(84+i*4),0,.3,'triangle',.18),200+i*250)})}
+$('#rbox').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;S.tap();$('#result').classList.remove('on');const a=b.dataset.a;if(a==='next')start(G.u,G.lv+1);else if(a==='again')start(G.u,G.lv);else exitPlay()});
+function exitPlay(){$('#play').classList.remove('on');document.body.style.overflow='';G=null;renderUnit()}
+let backArm=0;$('#backBtn').onclick=()=>{if(Date.now()-backArm<2500){exitPlay();return}backArm=Date.now();const b=$('#backBtn');b.textContent='한 번 더 누르면 나가요';setTimeout(()=>b.textContent='← 나가기',2500)};
+addEventListener('resize',()=>{if(G&&G.T.layout)G.T.layout($('#stage'))});
+
+setBtns();renderTotal();renderTabs();renderUnit();
+window.__M2={UNITS,THEMES,start};
+}
+</script>
+</body>
+</html>
