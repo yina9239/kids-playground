@@ -1,27 +1,89 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>우리 집 놀이터</title>
+<meta name="robots" content="noindex,nofollow">
+<title>우리 집 놀이터 · 고덕 오남매</title>
+<meta name="description" content="고덕 오남매의 놀이터 — 숫자, 미로, 색칠, 한글, 영어, 가게, 코딩, 자연, 세계 놀이">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🏡 우리 집 놀이터 · 고덕 오남매">
+<meta property="og:description" content="숫자·미로·색칠·한글·영어·가게·코딩·자연·세계 놀이터에서 놀아요!">
+<meta property="og:image" content="https://yina9239.github.io/kids-playground/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://yina9239.github.io/kids-playground/">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light}*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#fff4e6;font:18px/1.4 'Jua','Apple SD Gothic Neo',sans-serif;color:#2b2d42;padding:28px max(5vw,16px)}
-h1{margin:0 0 6px;font-weight:400;font-size:clamp(34px,6vw,54px)}p{margin:0 0 22px;color:#7a6a55}
-h2{font-weight:400;font-size:24px;margin:26px 0 12px}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
-a{display:flex;align-items:center;gap:16px;text-decoration:none;color:#fff;border-radius:26px;padding:22px;min-height:120px;box-shadow:0 7px 0 #0002}
-a:active{transform:translateY(4px);box-shadow:0 3px 0 #0002}
-a .e{font-size:58px;line-height:1}a b{display:block;font-weight:400;font-size:26px}a small{font-size:16px;opacity:.9}
-</style></head><body>
-<h1>🏠 우리 집 놀이터</h1><p>눌러서 바로 들어가요!</p>
-<h2>👦 아들</h2>
-<div class="g">
-<a href="math2/" style="background:linear-gradient(135deg,#ff8c42,#ff3c38)"><span class="e">💯</span><span><b>2학년 수학 놀이터</b><small>12단원 · 반복 연습</small></span></a>
-<a href="math2-challenge/" style="background:linear-gradient(135deg,#9d4edd,#5a189a)"><span class="e">🏆</span><span><b>2학년 수학 도전</b><small>심화 · 응용 문제</small></span></a>
-</div>
-<h2>👧 딸</h2>
-<div class="g">
-<a href="coloring/" style="background:linear-gradient(135deg,#ff9ec7,#ff5d8f)"><span class="e">🎨</span><span><b>반짝반짝 색칠 놀이터</b><small>붓 색칠 · 스티커</small></span></a>
-<a href="math1/" style="background:linear-gradient(135deg,#7de2d1,#2ec4b6)"><span class="e">🌸</span><span><b>1학년 수학 놀이터</b><small>1학기 5단원</small></span></a>
-</div>
-</body></html>
+:root{--ink:#2b2d42}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:linear-gradient(#fff5fb,#f3f8ff 40%,#f4fff6);color:var(--ink);font:18px/1.45 'Jua','Apple SD Gothic Neo',sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+header{text-align:center;padding:22px 16px 10px}
+header h1{margin:0;font-weight:400;font-size:clamp(34px,6vw,58px);line-height:1.05}
+header h1 span{color:#f06595}
+header p{margin:6px 0 0;color:#7a6c8f;font-size:clamp(17px,2.4vw,22px)}
+.hero{max-width:1100px;margin:10px auto 0;padding:0 14px}
+.hero img{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 14px 34px #b197fc44,0 4px 0 #fff inset}
+nav{position:sticky;top:0;z-index:5;background:#ffffffd9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-top:16px;padding:10px 0;border-bottom:1px solid #0000000d}
+nav .in{max-width:1100px;margin:0 auto;padding:0 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav a{flex:none;min-height:48px;display:inline-flex;align-items:center;gap:4px;padding:0 14px;border-radius:999px;background:var(--c);color:#fff;font-size:19px;box-shadow:0 3px 0 #0002}
+main{max-width:1100px;margin:0 auto;padding:4px 14px 50px}
+section{margin-top:26px}
+section h2{margin:0 0 10px;font-weight:400;font-size:clamp(26px,3.6vw,34px);display:flex;align-items:center;gap:10px}
+section h2 i{font-style:normal;width:52px;height:52px;border-radius:18px;background:var(--c);display:grid;place-items:center;font-size:30px;box-shadow:0 4px 0 #0002}
+section h2 small{font-size:17px;color:#868e96;margin-left:4px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.app{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:16px;border-radius:24px;background:#fff;box-shadow:0 6px 0 var(--c)33,0 10px 24px #0000000d;border:3px solid transparent;transition:transform .15s}
+.app:active{transform:scale(.97)}
+.app:hover{border-color:var(--c)}
+.app .e{grid-row:span 2;width:70px;height:70px;border-radius:20px;background:color-mix(in srgb,var(--c) 18%,#fff);display:grid;place-items:center;font-size:40px}
+.app b{font-weight:400;font-size:22px;line-height:1.15}
+.app small{color:#868e96;font-size:15.5px;line-height:1.3}
+.app .t{display:inline-block;font-size:13px;color:#fff;background:var(--c);border-radius:999px;padding:0 8px;vertical-align:1px}
+footer{text-align:center;color:#adb5bd;font-size:15px;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header><h1>🏡 우리 집 <span>놀이터</span></h1><p>고덕 오남매가 함께 노는 곳 · 놀면서 똑똑해져요!</p></header>
+<div class="hero"><img src="assets/hero.jpg" alt="고덕 오남매" width="1600" height="1000"></div>
+<nav><div class="in" id="nav"></div></nav>
+<main id="main"></main>
+<footer>아이패드에서 공유 → ‘홈 화면에 추가’를 누르면 앱처럼 쓸 수 있어요 📱</footer>
+<script>
+const CATS=[
+ ['num','🔢','숫자 놀이터','#ff922b','수학·시계·도형',[
+  ['math1/','🍎','1학년 수학 놀이터','단원별·단계별 숫자 게임','1학년'],
+  ['math2/','🚀','2학년 수학 놀이터','2학년 단원별·단계별 게임','2학년'],
+  ['math2-challenge/','🏆','2학년 수학 도전','어려운 문제 도전 모드','도전'],
+  ['clock/','⏰','하루 시계 탐험','시곗바늘 돌리며 하루 일과 따라가기','1~2학년'],
+  ['shape/','🧩','도형 퍼즐','세모·네모·동그라미로 그림 완성','']]],
+ ['maze','🌀','미로 놀이터','#12b886','손가락으로 길 찾기',[
+  ['maze/','🐰','미로 탐험','할 때마다 새 미로 · 6단계 난이도','']]],
+ ['color','🎨','색칠 놀이터','#f06595','손가락으로 칠해요',[
+  ['coloring/','🖌️','반짝반짝 색칠 놀이','붓으로 칠하고 스티커 붙이기','']]],
+ ['kor','🔤','한글 놀이터','#7950f2','받아쓰기·낱말·끝말잇기',[
+  ['dict/','✏️','받아쓰기 놀이터','10급 받아쓰기 · 단어 카드 모으기','1~2학년'],
+  ['word/','📖','낱말 퍼즐 동화책','낱말을 맞히면 동화책이 열려요',''],
+  ['chain/','🦊','끝말잇기','여우 친구와 그림 끝말잇기','']]],
+ ['eng','🅰️','영어 놀이터','#d6336c','파닉스로 소리 배우기',[
+  ['abc/','🔤','파닉스 놀이','알파벳 소리 · 단어 만들기 · 매직 e','1~2학년']]],
+ ['shop','🏪','가게 놀이터','#fab005','돈 계산 놀이',[
+  ['shop/','🛒','가게 놀이','혼자 놀이 · 둘이 함께 모드','2명도 OK']]],
+ ['code','🤖','코딩 놀이터','#4c6ef5','순서대로 생각하기',[
+  ['code/','🧭','코딩 길찾기','명령 블록으로 친구 움직이기 · 24단계','']]],
+ ['eco','🌱','환경 놀이터','#2f9e44','동물·식물 도감',[
+  ['nature/','🐾','동물·식물 도감','퀴즈 맞히고 도감 카드 모으기','']]],
+ ['world','🌏','세계 놀이터','#1c7ed6','지도·국기 여행',[
+  ['world/','✈️','세계 국기 여행','국기 · 지도 · 명소 · 여권 도장','']]]];
+document.getElementById('nav').innerHTML=CATS.map(c=>`<a href="#${c[0]}" style="--c:${c[3]}">${c[1]} ${c[2].replace(' 놀이터','')}</a>`).join('');
+document.getElementById('main').innerHTML=CATS.map(c=>`<section id="${c[0]}" style="--c:${c[3]}"><h2><i>${c[1]}</i>${c[2]}<small>${c[4]}</small></h2><div class="g">${c[5].map(a=>`<a class="app" href="${a[0]}"><span class="e">${a[1]}</span><b>${a[2]}</b><small>${a[3]}${a[4]?` <span class="t">${a[4]}</span>`:''}</small></a>`).join('')}</div></section>`).join('');
+</script>
+</body>
+</html>

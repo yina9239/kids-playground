@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko" data-key="dict1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>받아쓰기 놀이터</title>
+<meta name="description" content="1·2학년 받아쓰기 연습 게임: 듣고 바르게 쓴 말 고르기, 시험지 모드, 단어 카드 모으기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b2d42}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 'Jua','Apple SD Gothic Neo',sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2px}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px max(4vw,14px) 8px}
+.top h1{margin:0;flex:1 1 auto;font-weight:400;font-size:clamp(28px,4.6vw,46px);line-height:1.05}
+.top h1 span{color:var(--acc)}
+.bb{background:#fff;border-radius:16px;min-height:48px;padding:0 14px;font-size:18px;box-shadow:0 4px 0 var(--line);display:inline-flex;align-items:center;text-decoration:none;color:inherit;flex:none}
+.bb.off{opacity:.45}
+.wrap{max-width:1100px;margin:0 auto;padding:6px max(4vw,14px) 40px}
+.card{background:#fff;border-radius:24px;box-shadow:0 7px 0 var(--line)}
+#modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#2b2d42cc;padding:16px}
+#modal.on{display:grid}
+.mbox{background:#fff;border-radius:30px;padding:clamp(20px,4vw,34px);text-align:center;width:min(100%,520px);max-height:92vh;overflow:auto;animation:pop .45s;box-shadow:0 10px 0 #0003}
+.mbox .e{font-size:clamp(80px,18vw,120px);line-height:1;animation:bob 1.2s ease-in-out infinite}
+.mbox h3{margin:6px 0;font-weight:400;font-size:clamp(28px,5vw,40px);color:var(--acc);line-height:1.15}
+.mbox p{margin:0 0 14px;font-size:20px;color:#6b5b6e}
+.mbox button{display:block;width:100%;margin-top:10px;border-radius:18px;min-height:60px;font-size:23px;background:#f1f1f1;box-shadow:0 5px 0 #0002}
+.mbox button.main{background:var(--acc);color:#fff}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+</style>
+</head>
+<body>
+<style>
+:root{--bg:#eef6ff;--acc:#2f6fd0;--line:#c9dcf5}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px;margin-top:10px}
+.lv{padding:16px;display:grid;gap:6px;text-align:left}
+.lv .n{font-size:30px;color:var(--acc);line-height:1}
+.lv .d{font-size:18px}.lv .g{font-size:14px;color:#7a8aa0}
+.lv .s{font-size:22px;letter-spacing:2px}
+.lv .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.lv .btns button{min-height:48px;border-radius:14px;font-size:17px;background:#eef6ff}
+.lv .btns button.g1{background:var(--acc);color:#fff}
+.intro{display:flex;gap:16px;align-items:center;padding:16px 20px;margin-bottom:6px}
+.intro .e{font-size:64px;line-height:1}
+#play{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
+#play.on{display:flex}
+.pbar{display:flex;gap:10px;align-items:center;padding:12px}
+.pbar h2{margin:0;flex:1;font-weight:400;font-size:clamp(20px,3vw,28px)}
+.note{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:0 12px;width:min(100%,560px);margin:0 auto}
+.note i{aspect-ratio:1;border:2px solid #9bb9e0;border-radius:8px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:clamp(14px,2.6vw,26px);color:#e63946}
+.stage{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px}
+.big{width:clamp(130px,22vw,180px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#fff;font-size:clamp(56px,9vw,80px);box-shadow:0 8px 0 #1f4f99;animation:bob 2s infinite}
+.big:active{transform:translateY(6px);box-shadow:0 2px 0 #1f4f99}
+.hint{font-size:clamp(20px,3vw,26px);text-align:center}
+.ch{display:grid;gap:12px;width:min(100%,640px)}
+.ch button{min-height:76px;padding:10px 18px;border-radius:20px;background:#fff;box-shadow:0 6px 0 var(--line);font-size:clamp(26px,4.4vw,40px);line-height:1.2;font-family:'Gaegu','Jua',sans-serif}
+.ch button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.ch button.no{opacity:.35;animation:shake .4s}
+.ch button.yes{background:#d8f8e1;animation:pop .4s}
+.qn{font-size:22px;color:#7a8aa0}
+.list{width:min(100%,640px);display:grid;gap:8px}
+.list .row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--line);font-size:clamp(22px,3.6vw,30px)}
+.list .row b{font-weight:400;color:var(--acc)}
+.mk{display:flex;gap:6px}.mk button{width:52px;height:52px;border-radius:50%;background:#f1f4f9;font-size:26px}
+.mk button.sel{background:#ffe1e3}
+.stamp{position:fixed;right:8%;top:22%;width:clamp(130px,22vmin,190px);aspect-ratio:1;border-radius:50%;border:8px solid #e63946;color:#e63946;display:grid;place-items:center;text-align:center;font-size:clamp(26px,4.5vmin,38px);line-height:1.1;transform:rotate(-14deg);animation:stamp .45s cubic-bezier(.3,1.5,.5,1);background:#fff9;z-index:20;pointer-events:none}
+@keyframes stamp{from{transform:scale(3) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-14deg);opacity:1}}
+#cards{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+#cards.on{display:flex}
+.cgrid{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.wc{background:#fff;border-radius:18px;padding:14px 10px;text-align:center;font-size:24px;box-shadow:0 5px 0 var(--line);font-family:'Gaegu','Jua',sans-serif;min-height:88px;display:grid;place-items:center}
+.wc small{display:block;font-family:'Jua';font-size:13px;color:#7a8aa0}
+.wc.x{background:#f3f6fa;color:#c7d2e0;box-shadow:none;border:2px dashed #d5e0ee}
+</style>
+<header class="top"><h1>📝 받아쓰기 <span>놀이터</span></h1><button class="bb" id="cardBtn">🃏 단어 카드</button><a class="bb" href="../">🏠 놀이터</a><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button></header>
+<main class="wrap">
+  <div class="card intro"><div class="e">👂</div><div><b style="font-weight:400;font-size:22px">말을 듣고 바르게 쓴 것을 골라요!</b><br><span style="color:#5b6b80">🎮 <b style="font-weight:400">게임</b>: 들려준 말을 바르게 쓴 카드를 골라요 · 📝 <b style="font-weight:400">시험지</b>: 공책에 직접 쓰고 정답을 맞춰 봐요</span></div></div>
+  <div class="levels" id="levels"></div>
+</main>
+<section id="play">
+  <div class="pbar"><button class="bb" id="back">← 그만하기</button><h2 id="pTitle"></h2></div>
+  <div class="note" id="note"></div>
+  <div class="stage" id="stage"></div>
+</section>
+<section id="cards"><div class="pbar"><button class="bb" id="cardBack">← 돌아가기</button><h2>🃏 나만의 단어 카드 <small id="cardN" style="font-size:18px;color:#7a8aa0"></small></h2></div><div class="cgrid" id="cgrid"></div></section>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<canvas id="fx"></canvas>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[Math.floor(Math.random()*a.length)];
+const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY=document.documentElement.dataset.key;
+let save={};try{save=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){save={}}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let AC=null,master=null,nbuf=null,soundOn=save.sound!==false,voiceOn=save.voice!==false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination)}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+document.addEventListener('pointerdown',()=>{ac()},{passive:true});
+function tone(f,t,d,type='triangle',v=.2,f2){const c=ac();if(!c||!soundOn)return;const o=c.createOscillator(),g=c.createGain();o.type=type;const s=c.currentTime+t;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.05)}
+function noise(t,d,v=.15,hp=1000){const c=ac();if(!c||!soundOn)return;if(!nbuf){nbuf=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=nbuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=c.createBufferSource();s.buffer=nbuf;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=hp;s.connect(f);const g=c.createGain(),st=c.currentTime+t;g.gain.setValueAtTime(v,st);g.gain.exponentialRampToValueAtTime(.0001,st+d);f.connect(g);g.connect(master);s.start(st,Math.random()*.4);s.stop(st+d+.05)}
+const NF=n=>440*Math.pow(2,(n-69)/12);
+const S={
+ correct(){const r=P([60,62,65,67]);[0,4,7,12].forEach((k,i)=>{tone(NF(r+12+k),i*.07,.3,'triangle',.22);tone(NF(r+24+k),i*.07,.2,'square',.03)});[0,4,7,12,16].forEach((k,i)=>tone(NF(r+36+k),.3+i*.045,.3,'sine',.08));noise(.3,.3,.05,7000)},
+ wrong(){tone(330,0,.17,'sine',.07,245)},
+ tap(){tone(880,0,.04,'sine',.04)},
+ coin(){tone(NF(88),0,.08,'square',.06);tone(NF(95),.07,.25,'square',.06)},
+ step(){tone(NF(P([72,74,76,79])),0,.09,'triangle',.12)},
+ bonk(){tone(160,0,.2,'sine',.25,80);noise(0,.08,.12,400)},
+ twinkle(){[0,7,12,19].forEach((k,i)=>tone(NF(88+k),i*.06,.35,'sine',.07))},
+ fanfare(){for(let i=0;i<6;i++)noise(i*.06,.05,.1,2500);
+  [[67,0,.1],[67,.12,.1],[67,.24,.1],[72,.36,.5],[67,.9,.14],[72,1.05,.14],[76,1.2,.14],[79,1.35,1]].forEach(([n,t,d])=>{tone(NF(n),t,d+.05,'sawtooth',.07);tone(NF(n),t,d+.05,'square',.04);tone(NF(n+12),t,d,'triangle',.06)});
+  [[48,.36,.55],[52,.36,.55],[55,.36,.55],[48,1.35,1.1],[52,1.35,1.1],[55,1.35,1.1],[60,1.35,1.1]].forEach(([n,t,d])=>tone(NF(n),t,d,'triangle',.08));
+  [.36,1.35].forEach(t=>{noise(t,1.3,.14,6000);tone(120,t,.3,'sine',.35,45)});
+  [84,88,91,96,100,103,108,112].forEach((n,i)=>tone(NF(n),2.4+i*.06,.35,'sine',.07))},
+ magic(){[0,4,7,11,14,19,23,26].forEach((k,i)=>tone(NF(79+k),i*.05,.4,'sine',.07))}};
+function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=rate;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
+function bindToggles(){const a=$('#sndBtn'),b=$('#vocBtn');const f=()=>{a.textContent=soundOn?'🔊 소리':'🔇 소리 꺼짐';a.classList.toggle('off',!soundOn);b.textContent=voiceOn?'🗣️ 목소리':'🤐 목소리 꺼짐';b.classList.toggle('off',!voiceOn)};
+ a.onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();f()};b.onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();f();if(voiceOn)say('좋아!')};f()}
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};addEventListener('resize',fit);fit();
+const CC=['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff70a6','#4cc9f0','#ffffff'];
+function burst(x,y,n,sp=1){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(2+Math.random()*7)*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4*sp,g:.25,r:6+Math.random()*7,c:P(CC),rot:Math.random()*6,vr:Math.random()*.3-.15,life:60+Math.random()*50})}if(!raf)loop()}
+function rain(n){for(let i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight,vx:Math.random()*2-1,vy:2+Math.random()*3,g:.03,r:7+Math.random()*8,c:P(CC),rot:0,vr:Math.random()*.3-.15,life:400});if(!raf)loop()}
+function loop(){const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore()}raf=parts.length?requestAnimationFrame(loop):0}
+function burstAt(el,n=30){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n)}
+function modal(html,btns){$('#mbox').innerHTML=html+btns.map((b,i)=>`<button class="${i?'':'main'}" data-i="${i}">${b[0]}</button>`).join('');$('#modal').classList.add('on');$('#mbox').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.tap();$('#modal').classList.remove('on');btns[+b.dataset.i][1]()}}
+const PRAISE=['딩동댕! 잘했어!','정답이야!','우와, 최고!','대단해!','멋져!','완벽해!'];
+
+const LV=[
+ {n:'1급',d:'받침 없는 낱말',g:'1학년',it:[['나비','나피','너비'],['기차','기자','기짜'],['바다','버다','바따'],['우유','오유','우우'],['모자','머자','모짜'],['시소','씨소','시서'],['포도','보도','포두'],['하마','허마','하무'],['고구마','거구마','고고마'],['개미','게미','개이']]},
+ {n:'2급',d:'받침 있는 낱말',g:'1학년',it:[['사람','사랑','사남'],['학교','핵교','학꾜'],['친구','칭구','친꾸'],['가방','가반','까방'],['연필','년필','연핀'],['책상','책쌍','첵상'],['김밥','김빱','낌밥'],['공책','공채','곤책'],['수박','수발','쑤박'],['달님','달림','단님']]},
+ {n:'3급',d:'꾸며 주는 말',g:'1학년',it:[['예쁜 꽃','이쁜 꽃','예쁜 꼿'],['노란 병아리','노랑 병아리','노란 벙아리'],['파란 하늘','퍼란 하늘','파란 하날'],['맛있는 밥','마신는 밥','맛있는 밮'],['큰 나무','큰 남우','킁 나무'],['작은 새','자근 새','작은 세'],['귀여운 강아지','귀요운 강아지','귀여운 강아치'],['즐거운 학교','즐겨운 학교','즐거운 핵교'],['동그란 달','동글안 달','똥그란 달'],['하얀 눈','하안 눈','하얀 눙']]},
+ {n:'4급',d:'소리와 글자가 다른 말',g:'1학년',it:[['웃음','우슴','웃슴'],['음악','으막','음막'],['놀이터','노리터','놀리터'],['국어','구거','국거'],['옷이 예뻐요','오시 예뻐요','옷이 예뻐여'],['꽃이 피었어요','꼬치 피었어요','꽃이 피어써요'],['밥을 먹어요','바블 먹어요','밥을 머거요'],['손을 씻어요','소늘 씻어요','손을 씨서요'],['책을 읽어요','채글 읽어요','책을 일거요'],['발음','바름','발름']]},
+ {n:'5급',d:'짧은 문장',g:'1학년',it:[['나는 학교에 갑니다.','나는 핵교에 갑니다.','나는 학교에 감니다.'],['엄마가 밥을 해요.','엄마가 바블 해요.','엄마가 밥을 해여.'],['동생과 놀아요.','동생가 놀아요.','동생과 노라요.'],['강아지가 짖어요.','강아지가 지저요.','강아지가 짓어요.'],['비가 와요.','비가 와여.','삐가 와요.'],['꽃이 예뻐요.','꼬치 예뻐요.','꽃이 이뻐요.'],['친구와 그네를 타요.','칭구와 그네를 타요.','친구와 그내를 타요.'],['우리 집은 커요.','우리 지븐 커요.','우리 집은 커여.'],['사과가 맛있어요.','사과가 마시써요.','사과가 맛이써요.'],['아빠가 웃어요.','아빠가 우서요.','아빠가 웃서요.']]},
+ {n:'6급',d:'받침이 넘어가는 말',g:'2학년',it:[['깊이','기피','깊피'],['높이','노피','놉이'],['읽어요','일거요','익어요'],['앉아요','안자요','앉자요'],['좋아요','조아요','좋와요'],['많이','마니','만히'],['싫어요','시러요','실어요'],['닭이 울어요','달기 울어요','닥이 울어요'],['흙이 묻었어요','흘기 묻었어요','흙이 무더써요'],['넓어요','널버요','넙어요']]},
+ {n:'7급',d:'어려운 받침',g:'2학년',it:[['값','갑','갓'],['없다','업다','엇다'],['짧다','짤다','짭다'],['밟다','밥다','발따'],['넓다','널다','넙다'],['읽다','익다','일다'],['앉다','안다','앗다'],['괜찮다','갠찮다','괜찬다'],['몫','목','몪'],['젊다','점다','절다']]},
+ {n:'8급',d:'헷갈리는 말',g:'2학년',it:[['선생님이 가르쳐 주셨어요.','선생님이 가리켜 주셨어요.','선생님이 가르켜 주셨어요.'],['손가락으로 가리켜요.','손가락으로 가르쳐요.','손가락으로 가르켜요.'],['정답을 맞혔어요.','정답을 맞췄어요.','정답을 마쳤어요.'],['감기가 다 나았어요.','감기가 다 낳았어요.','감기가 다 났어요.'],['닭이 알을 낳았어요.','닭이 알을 나았어요.','닭이 알을 낫았어요.'],['문을 닫아요.','문을 닿아요.','문을 다다요.'],['키가 작아요.','키가 적어요.','키가 자가요.'],['물이 적어요.','물이 작아요.','물이 저거요.'],['어떻게 할까요?','어떡게 할까요?','어떻해 할까요?'],['금세 끝났어요.','금새 끝났어요.','금세 끝낫어요.']]},
+ {n:'9급',d:'띄어쓰기',g:'2학년',it:[['나는 사과를 좋아해요.','나는사과를 좋아해요.','나는 사과를좋아해요.'],['우리 반 친구들','우리반 친구들','우리 반친구들'],['사탕 한 개','사탕 한개','사탕한 개'],['학교에 갈 때','학교에 갈때','학교에갈 때'],['할 수 있어요','할수 있어요','할 수있어요'],['먹고 싶어요','먹고싶어요','먹 고 싶어요'],['엄마와 함께','엄마와함께','엄마 와 함께'],['집에 가요','집에가요','집 에 가요'],['열 살이에요','열살이에요','열 살 이에요'],['큰 소리로 읽어요','큰소리로 읽어요','큰 소리로읽어요']]},
+ {n:'10급',d:'문장 부호 · 긴 문장',g:'2학년',it:[['너는 무엇을 좋아하니?','너는 무엇을 좋아하니.','너는 무엇을 조아하니?'],['와, 정말 멋지다!','와 정말 멋지다?','와, 정말 멋찌다!'],['오늘은 날씨가 맑아요.','오늘은 날씨가 말가요.','오늘은 날씨가 맑아요?'],['아침에 일찍 일어났어요.','아침에 일직 일어났어요.','아침에 일찍 이러났어요.'],['동생이 울어서 달래 주었어요.','동생이 우러서 달래 주었어요.','동생이 울어서 달레 주었어요.'],['할머니 댁에 놀러 갔어요.','할머니 댁에 놀러 갓어요.','할머니 덱에 놀러 갔어요.'],['어디에 가니?','어디에 가니.','어대에 가니?'],['내일은 소풍 가는 날이에요.','내일은 소풍 가는 나리에요.','네일은 소풍 가는 날이에요.'],['책을 끝까지 읽었어요.','책을 끝가지 읽었어요.','책을 끝까지 일겄어요.'],['고맙습니다, 선생님!','고맙읍니다, 선생님!','고맙습니다 선생님?']]}];
+save.best=save.best||{};
+const starOf=sc=>sc>=100?3:sc>=80?2:sc>=50?1:0;
+function renderLevels(){$('#levels').innerHTML=LV.map((l,i)=>{const b=save.best[i];return`<div class="card lv"><span class="n">${l.n}</span><span class="d">${l.d}</span><span class="g">${l.g} 수준 · 10문제${b!=null?` · 최고 ${b}점`:''}</span><span class="s">${[0,1,2].map(k=>k<starOf(b||0)?'⭐':'☆').join('')}</span><div class="btns"><button class="g1" data-g="${i}">🎮 게임</button><button data-t="${i}">📝 시험지</button></div></div>`}).join('')}
+$('#levels').onclick=e=>{const g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');if(g){S.magic();startGame(+g.dataset.g)}if(t){S.magic();startTest(+t.dataset.t)}};
+let G=null;
+const speak=t=>say(t.replace(/[.!?,]/g,m=>m===','?', ':m),.78);
+function openPlay(title){$('#play').classList.add('on');$('#pTitle').textContent=title;$('#note').innerHTML=Array(10).fill('<i></i>').join('');document.body.style.overflow='hidden'}
+function closePlay(){$('#play').classList.remove('on');document.body.style.overflow='';$$('.stamp').forEach(x=>x.remove());try{speechSynthesis.cancel()}catch(e){}G=null;renderLevels()}
+let backArm=0;$('#back').onclick=()=>{if(Date.now()-backArm<2500){closePlay();return}backArm=Date.now();$('#back').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('#back').textContent='← 그만하기',2500)};
+/* 게임: 들은 말을 바르게 쓴 카드 고르기 */
+function startGame(i){G={mode:'game',i,q:SH(LV[i].it),k:0,score:0,tries:0};openPlay(`🎮 ${LV[i].n} · ${LV[i].d}`);showQ()}
+function showQ(){const it=G.q[G.k];G.tries=0;G.lock=false;$('#stage').innerHTML=`<div class="qn">${G.k+1}번 문제</div><button class="big" id="hear" aria-label="다시 듣기">🔊</button><div class="hint">잘 듣고, 바르게 쓴 것을 골라요!</div><div class="ch" id="ch">${SH(it).map(t=>`<button data-v="${t.replace(/"/g,'&quot;')}">${t}</button>`).join('')}</div>`;
+ $('#hear').onclick=()=>speak(it[0]);setTimeout(()=>speak(it[0]),350)}
+$('#stage').addEventListener('click',e=>{if(!G||G.mode!=='game'||G.lock)return;const b=e.target.closest('[data-v]');if(!b||b.classList.contains('no'))return;const it=G.q[G.k];
+ if(b.dataset.v===it[0]){G.lock=true;b.classList.add('yes');S.correct();burstAt(b);if(!G.tries){G.score+=10;save.cards=save.cards||[];if(!save.cards.includes(it[0])){save.cards.push(it[0]);persist()}}$$('#note i')[G.k].textContent=G.tries?'△':'⭕';setTimeout(()=>say(P(PRAISE)),300);G.k++;setTimeout(()=>G.k>=10?finish():showQ(),1300)}
+ else{G.tries++;b.classList.add('no');S.wrong();if(G.tries===1)setTimeout(()=>speak(it[0]),300)}});
+function finish(){const i=G.i,sc=G.score;const prev=save.best[i]||0;save.best[i]=Math.max(prev,sc);persist();
+ if(sc>=80){S.fanfare();rain(200);const st=document.createElement('div');st.className='stamp';st.innerHTML=sc===100?'참<br>잘했어요':'잘<br>했어요';document.body.appendChild(st)}else S.magic();
+ setTimeout(()=>say(sc===100?`백 점! ${LV[i].n} 통과!`:`${sc}점! 잘했어요!`),400);
+ setTimeout(()=>modal(`<div class="e">${sc===100?'🏅':sc>=80?'🌟':'💪'}</div><h3>${LV[i].n} ${sc}점!</h3><p>${sc===100?'한 번도 안 틀렸어요! 급수 통과!':'△ 표시한 낱말을 한 번 더 연습해 봐요.'}<br>첫 번에 맞힌 낱말은 🃏 단어 카드에 모였어요!</p>`,[[i<9&&sc>=80?'다음 급 도전 ▶':'다시 하기 🔁',()=>{$$('.stamp').forEach(x=>x.remove());startGame(i<9&&sc>=80?i+1:i)}],['📝 시험지로 써 보기',()=>{$$('.stamp').forEach(x=>x.remove());startTest(i)}],['급수 고르기',closePlay]]),1800)}
+/* 시험지: 공책에 쓰고 정답 맞추기 */
+function startTest(i){G={mode:'test',i,q:LV[i].it.map(x=>x[0]),k:0};openPlay(`📝 ${LV[i].n} 시험지`);testQ()}
+function testQ(){const t=G.q[G.k];$$('#note i').forEach((x,j)=>x.textContent=j<G.k?'✏️':'');
+ $('#stage').innerHTML=`<div class="qn" style="font-size:34px;color:var(--acc)">${G.k+1}번</div><button class="big" id="hear">🔊</button><div class="hint">공책에 ${G.k+1}번을 쓰고 '다음'을 눌러요.<br><small style="color:#7a8aa0">못 들었으면 🔊를 다시 눌러요</small></div><button class="bb" id="nx" style="font-size:24px;min-height:64px;padding:0 30px;background:var(--acc);color:#fff;box-shadow:0 5px 0 #1f4f99">${G.k<9?'다음 ▶':'다 썼어요! 정답 보기'}</button>`;
+ $('#hear').onclick=()=>speak(t);setTimeout(()=>{speak(t);setTimeout(()=>speak(t),2600)},400);$('#nx').onclick=()=>{S.tap();G.k++;G.k>=10?showAns():testQ()}}
+function showAns(){G.mk=Array(10).fill(null);$$('#note i').forEach(x=>x.textContent='');
+ $('#stage').innerHTML=`<div class="hint">공책과 비교하며 ⭕ ❌를 눌러요</div><div class="list">${G.q.map((t,j)=>`<div class="row"><b>${j+1}</b><span>${t}</span><span class="mk"><button data-o="${j}">⭕</button><button data-x="${j}">❌</button></span></div>`).join('')}</div><div id="sc" class="hint"></div>`;S.magic();
+ $('#stage').onclick=e=>{const o=e.target.closest('[data-o]'),x=e.target.closest('[data-x]');if(!o&&!x)return;const j=+(o||x).dataset[o?'o':'x'];G.mk[j]=!!o;const row=(o||x).parentNode;row.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b===(o||x)));$$('#note i')[j].textContent=o?'⭕':'❌';o?S.coin():S.tap();
+  if(G.mk.every(v=>v!==null)){const sc=G.mk.filter(Boolean).length*10;$('#sc').innerHTML=`<b style="font-weight:400;font-size:34px;color:var(--acc)">${sc}점!</b>`;const i=G.i;save.best[i]=Math.max(save.best[i]||0,sc);persist();if(sc>=80){S.fanfare();rain(180)}say(`${sc}점!`);$('#stage').onclick=null;setTimeout(()=>modal(`<div class="e">${sc===100?'🏅':'📝'}</div><h3>시험지 ${sc}점</h3><p>${sc===100?'완벽해요!':'❌ 낱말을 게임으로 한 번 더 연습해 봐요.'}</p>`,[['🎮 게임으로 연습',()=>startGame(i)],['급수 고르기',closePlay]]),1600)}}}
+function renderCards(){const have=new Set(save.cards||[]);const all=LV.flatMap((l,i)=>l.it.map(x=>[x[0],l.n]));$('#cardN').textContent=`${have.size} / ${all.length}장`;$('#cgrid').innerHTML=all.map(([w,n])=>have.has(w)?`<button class="wc" data-w="${w.replace(/"/g,'&quot;')}">${w}<small>${n} · 🔊</small></button>`:`<div class="wc x">?<small>${n}</small></div>`).join('')}
+$('#cardBtn').onclick=()=>{S.magic();renderCards();$('#cards').classList.add('on')};$('#cardBack').onclick=()=>{S.tap();$('#cards').classList.remove('on')};
+$('#cgrid').onclick=e=>{const b=e.target.closest('[data-w]');if(b){S.tap();speak(b.dataset.w)}};
+bindToggles();renderLevels();
+
+}
+</script>
+</body>
+</html>
