@@ -116,7 +116,14 @@ let KOV=null;
 function pickKo(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;const sc=v=>{const n=v.name;let s=0;if(/premium|프리미엄/i.test(n))s+=60;if(/enhanced|향상/i.test(n))s+=50;if(/natural|neural|online/i.test(n))s+=45;if(/yuna|유나/i.test(n))s+=30;if(/sora|소라|jian|google|sunhi|선희|heami/i.test(n))s+=20;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;if(v.localService)s+=3;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
 try{KOV=pickKo();speechSynthesis.onvoiceschanged=()=>{KOV=pickKo()}}catch(e){}
 const clean=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[★☆⭐·•~「」『』]/g,' ').replace(/\s+/g,' ').trim();
-function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{const x=clean(t);if(!x)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(!KOV)KOV=pickKo();if(KOV)u.voice=KOV;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+// 항상 한국어 음성을 직접 지정한다 (다른 페이지에서 쓴 영어 음성이 남아 섞이는 것을 막음)
+function getKo(){if(!KOV)KOV=pickKo();return KOV}
+function speakKo(x,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';const v=getKo();if(v)u.voice=v;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+let sayWait=null;
+function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;const x=clean(t);if(!x)return;
+ if(getKo()){speakKo(x,rate);return}
+ // 음성 목록이 아직 안 왔으면 잠깐 기다렸다가 한국어 음성으로 말한다
+ clearInterval(sayWait);let n=0;try{speechSynthesis.getVoices()}catch(e){}sayWait=setInterval(()=>{n++;if(getKo()||n>15){clearInterval(sayWait);speakKo(x,rate)}},100)}
 function bindToggles(){const a=$('#sndBtn'),b=$('#vocBtn');const f=()=>{a.innerHTML=soundOn?'🔊<span class="lbl"> 소리</span>':'🔇<span class="lbl"> 소리 꺼짐</span>';a.classList.toggle('off',!soundOn);b.innerHTML=voiceOn?'🗣️<span class="lbl"> 목소리</span>':'🤐<span class="lbl"> 목소리 꺼짐</span>';b.classList.toggle('off',!voiceOn)};
  a.onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();f()};b.onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();f();if(voiceOn)say('목소리 켰어.')};f();addReset()}
 function addReset(){const top=$('.top');if(!top||$('#rstBtn'))return;const b=document.createElement('button');b.className='bb';b.id='rstBtn';b.innerHTML='🗑️<span class="lbl"> 기록 지우기</span>';b.onclick=()=>{S.tap();modal('<div class="e">🗑️</div><h3>처음부터 다시 할까요?</h3><p>이 놀이터에서 모은 별, 카드, 기록이 모두 지워져요.</p>',[['아니요, 그대로 둘래요',()=>{}],['네, 모두 지울래요',()=>{const k={sound:save.sound,voice:save.voice};try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){}location.reload()}]])};top.appendChild(b)}
@@ -140,13 +147,22 @@ const TEAM=[['ee','sheep','🐑'],['ee','tree','🌳'],['ee','bee','🐝'],['ee'
 const BLEND=[['bl','block','🧱'],['bl','blue','🔵'],['cl','clock','⏰'],['cl','clown','🤡'],['cl','cloud','☁️'],['fl','flag','🚩'],['fl','flower','🌸'],['gl','glove','🧤'],['gl','globe','🌍'],['gl','glasses','👓'],['pl','plane','✈️'],['pl','plate','🍽️'],['sl','sled','🛷'],['sl','slide','🛝'],['br','bread','🍞'],['br','brush','🪥'],['br','bridge','🌉'],['cr','crab','🦀'],['cr','crown','👑'],['cr','crayon','🖍️'],['dr','drum','🥁'],['dr','dress','👗'],['dr','dragon','🐉'],['fr','frog','🐸'],['fr','fries','🍟'],['gr','grapes','🍇'],['gr','green','🟢'],['tr','tree','🌳'],['tr','truck','🚚'],['tr','train','🚆'],['st','star','⭐'],['st','stop','🛑'],['sn','snake','🐍'],['sn','snowman','⛄'],['sw','swan','🦢'],['sp','spoon','🥄'],['sp','spider','🕷️']];
 const ENDS=[['ck','duck','🦆'],['ck','sock','🧦'],['ck','rock','🪨'],['ck','clock','⏰'],['ck','truck','🚚'],['ng','ring','💍'],['ng','king','🤴'],['ng','wing','🪽'],['ng','sing','🎤'],['nk','skunk','🦨'],['nk','pink','🩷'],['nk','drink','🥤'],['nk','bank','🏦'],['ll','bell','🔔'],['ll','ball','⚽'],['ll','shell','🐚'],['ll','doll','🪆'],['ss','dress','👗'],['ss','kiss','💋'],['ss','glass','🥛'],['sh','fish','🐟'],['sh','brush','🪥'],['ch','lunch','🍱'],['ch','watch','⌚']];
 const SENT=[['The cat is on the bed.','🐱🛏️'],['A dog can run.','🐶🏃'],['I see a red bus.','🚌'],['The sun is hot.','☀️🥵'],['The pig is big.','🐷'],['I like my hat.','🎩'],['The frog can jump.','🐸'],['Look at the moon.','🌙'],['A fish is in the water.','🐟💧'],['We play ball.','⚽'],['The bee is on a flower.','🐝🌸'],['I have a green apple.','🍏'],['The baby is sleeping.','👶💤'],['The bird can fly.','🐦'],['It is raining.','🌧️'],['I can ride a bike.','🚲'],['The duck is in the pond.','🦆'],['Mom is cooking.','👩‍🍳'],['The snowman is cold.','⛄'],['I eat a banana.','🍌']];
-const LV=[['🔤','알파벳 소리','글자 소리를 듣고 그림 찾기'],['👂','첫소리 찾기','그림의 첫 글자 고르기'],['🐱','단어 만들기','c-a-t 소리 블록 맞추기'],['🎵','라임 친구','끝소리가 같은 단어 찾기'],['🦈','sh · ch · th · wh','두 글자가 만드는 소리'],['✨','매직 e','e가 붙으면 모음이 이름 소리로!'],['🐝','모음 친구 ee · oa · ai','두 모음이 함께 내는 긴 소리'],['🐸','이어 소리 bl · fr · st','자음 두 개를 빠르게 붙여 읽기'],['🦆','끝소리 ck · ng · nk','단어 끝의 소리 찾기'],['📖','문장 읽기','짧은 영어 문장 듣고 그림 고르기']];
+const SIGHT=['the','and','is','you','can','see','like','my','we','go','it','he','she','look','said','are','was','have','to','do','come','here','for','play','what','this','that','with','they','one'];
+const RCV=[['ar','car','🚗'],['ar','star','⭐'],['ar','shark','🦈'],['ar','jar','🫙'],['ar','farm','🚜'],['or','corn','🌽'],['or','fork','🍴'],['or','horse','🐴'],['or','storm','⛈️'],['or','north','🧭'],['ir','bird','🐦'],['ir','girl','👧'],['ir','shirt','👕'],['ur','nurse','👩‍⚕️'],['ur','turtle','🐢'],['ur','burger','🍔'],['er','tiger','🐯'],['er','letter','✉️']];
+const BIG=[['frog','🐸'],['crab','🦀'],['drum','🥁'],['flag','🚩'],['star','⭐'],['sled','🛷'],['skunk','🦨'],['plant','🪴'],['clock','⏰'],['truck','🚚'],['bread','🍞'],['spoon','🥄'],['snail','🐌'],['stamp','📮'],['brush','🪥'],['cloud','☁️'],['shell','🐚'],['chick','🐥'],['fish','🐟'],['duck','🦆']];
+const LV=[['🔤','알파벳 소리','글자 소리를 듣고 그림 찾기'],['👂','첫소리 찾기','그림의 첫 글자 고르기'],['🐱','단어 만들기','c-a-t 소리 블록 맞추기'],['🎵','라임 친구','끝소리가 같은 단어 찾기'],['🦈','sh · ch · th · wh','두 글자가 만드는 소리'],['✨','매직 e','e가 붙으면 모음이 이름 소리로!'],['🐝','모음 친구 ee · oa · ai','두 모음이 함께 내는 긴 소리'],['🐸','이어 소리 bl · fr · st','자음 두 개를 빠르게 붙여 읽기'],['🦆','끝소리 ck · ng · nk','단어 끝의 소리 찾기'],['📖','문장 읽기','짧은 영어 문장 듣고 그림 고르기'],['🅰️','가운데 모음 a e i o u','c_t 가운데 소리 찾기'],['🔠','대문자·소문자 짝','B와 b, d와 b 헷갈리지 않기'],['👀','사이트 워드','자주 나오는 단어 듣고 찾기'],['🚗','ar · or · ir · ur','모음과 r이 만나면?'],['🧩','긴 단어 만들기','frog, truck처럼 4~5글자 만들기']];
 save.st=save.st||{};save.w=save.w||[];
-let ENV=null;function pickEn(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en(-|_)(US|GB|AU)/i.test(v.lang));const sc=v=>{const n=v.name;let s=0;if(/premium|enhanced|natural|neural|online/i.test(n))s+=50;if(/samantha|ava|allison|susan|karen|serena|google us|jenny|aria/i.test(n))s+=25;if(/en(-|_)US/i.test(v.lang))s+=10;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]||null}catch(e){return null}}
-try{ENV=pickEn();speechSynthesis.addEventListener('voiceschanged',()=>{ENV=pickEn()})}catch(e){}
-function en(t,r=.85){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r;if(!ENV)ENV=pickEn();if(ENV)u.voice=ENV;speechSynthesis.speak(u)}catch(e){}}
-function koen(k,e){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(clean(k));a.lang='ko-KR';if(KOV)a.voice=KOV;a.pitch=1.05;const b=new SpeechSynthesisUtterance(e);b.lang='en-US';if(ENV)b.voice=ENV;b.rate=.85;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(_){}}
-const unlocked=i=>i<2||(save.st[i-1]||0)>0;
+let ENV=null;
+// 미국 영어 음성만 고른다 (사전 발음에 가장 가까운 기본 미국 음성 우선)
+function pickEn(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));if(!vs.length)return null;const sc=v=>{const n=v.name;let s=0;if(/premium|enhanced|natural|neural|online/i.test(n))s+=40;if(/samantha|ava|allison|susan|nicky|zoe|evan|nathan|joelle|google us english|aria|jenny|guy|michelle/i.test(n))s+=30;if(v.localService)s+=2;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy|bahh|hysterical|good news|deranged|pipe|princess/i.test(n))s-=200;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
+const getEn=()=>{if(!ENV)ENV=pickEn();return ENV};
+try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{ENV=pickEn();KOV=pickKo()})}catch(e){}
+function enNow(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=getEn();if(v)u.voice=v;u.rate=r;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+let enWait=null;
+function en(t,r=.92){if(!voiceOn||!('speechSynthesis' in window))return;if(getEn()){enNow(t,r);return}clearInterval(enWait);let n=0;enWait=setInterval(()=>{n++;if(getEn()||n>15){clearInterval(enWait);enNow(t,r)}},100)}
+function koen(k,e){if(!voiceOn||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(clean(k));a.lang='ko-KR';const kv=getKo();if(kv)a.voice=kv;a.pitch=1.05;const b=new SpeechSynthesisUtterance(e);b.lang='en-US';const ev=getEn();if(ev)b.voice=ev;b.rate=.92;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(_){}}
+const CHEER=['Good job!','Great job!','Awesome!','You got it!','Nice work!','Way to go!','Perfect!','Excellent!'];
+const unlocked=i=>i<2||(save.st[i-1]||0)>0||(i>=10&&(save.st[2]||0)>0);
 function renderLv(){$('#lvs').innerHTML=LV.map((l,i)=>`<button class="card lv${unlocked(i)?'':' lock'}" data-l="${i}"><span class="e">${unlocked(i)?l[0]:'🔒'}</span><h2>${i+1}. ${l[1]}</h2><small>${l[2]}</small><span class="s">${'★'.repeat(save.st[i]||0)}${'☆'.repeat(3-(save.st[i]||0))}</span></button>`).join('');
  $('#wcT').textContent=`🃏 내 단어 카드 · ${save.w.length}장 (누르면 소리가 나요)`;$('#wc').innerHTML=save.w.length?save.w.map(w=>`<span>${w}</span>`).join(''):'<small style="color:#a35a78">문제를 맞히면 단어 카드가 모여요</small>'}
 $('#lvs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=+b.dataset.l;if(!unlocked(i)){S.wrong();say('앞 단계에서 별을 먼저 받아 보자.');return}S.magic();start(i)};
@@ -163,6 +179,11 @@ function qs(l){const out=[];
  if(l===7)SH(BLEND).slice(0,10).forEach(d=>out.push({d}));
  if(l===8)SH(ENDS).slice(0,10).forEach(d=>out.push({d}));
  if(l===9)SH(SENT).slice(0,8).forEach(s=>out.push({s}));
+ if(l===10)SH(CVC).slice(0,10).forEach(w=>out.push({w}));
+ if(l===11)SH(letters).slice(0,10).forEach(k=>out.push({k}));
+ if(l===12)SH(SIGHT).slice(0,10).forEach(k=>out.push({k}));
+ if(l===13)SH(RCV).slice(0,10).forEach(d=>out.push({d}));
+ if(l===14)SH(BIG).slice(0,8).forEach(w=>out.push({w}));
  return out}
 let G=null;
 function start(l){G={l,q:qs(l),k:0,miss:0};$('#play').classList.add('on');document.body.style.overflow='hidden';ask()}
@@ -189,14 +210,22 @@ function ask(){if(G.k>=G.q.length){end();return}const q=G.q[G.k];G.lock=false;G.
  if(G.l===8)teamQ(q.d,['ck','ng','nk','ll','ss','sh','ch'],'끝소리는?');
  if(G.l===9){const[t,e]=q.s;const others=SH(SENT.filter(x=>x[0]!==t)).slice(0,2);G.ans=t;G.word=t;G.emo=e;
   st(`<div class="sent" id="rep">${t}</div><div class="qq">문장을 읽고 맞는 그림을 골라요</div>${choice(SH([q.s,...others]).map(([tt,ee])=>({a:tt,t:ee})),'em')}`);G.rep=r=>en(t,r)}
- setTimeout(()=>G&&G.rep&&G.rep(.85),250)}
-$('#stage').addEventListener('click',e=>{if(!G)return;if(e.target.closest('#again')||e.target.closest('#rep')){G.rep(.85);return}if(e.target.closest('#slow')){G.rep(.55);return}if(G.lock)return;
+
+ if(G.l===10){const[w,e]=q.w;const v=w[1];G.ans=v;G.word=w;G.emo=e;st(`<div class="pic" id="rep">${e}</div><div class="qq">가운데 모음은?<br><b class="blank">${w[0]}<u>_</u>${w.slice(2)}</b></div>${choice(['a','e','i','o','u'].map(x=>({a:x,t:x})))}`);G.rep=r=>en(w,r)}
+ if(G.l===11){const k=q.k;const conf={b:'dpq',d:'bpq',p:'bdq',q:'bdp',m:'nw',n:'mh',u:'nv',w:'mv',i:'jl',l:'it'}[k]||'';const pool=[...new Set([...conf.split(''),...SH(letters.filter(x=>x!==k))])].filter(x=>x!==k).slice(0,3);G.ans=k;G.word=k;
+  st(`<div class="big" id="rep">${k.toUpperCase()}</div><div class="qq">짝꿍 소문자를 찾아요</div>${choice(SH([k,...pool]).map(x=>({a:x,t:x})))}`);G.rep=r=>en(k.toUpperCase()+'.',r)}
+ if(G.l===12){const w=q.k;const pool=SH(SIGHT.filter(x=>x!==w&&x[0]!==w[0])).slice(0,3);G.ans=w;G.word=w;st(`<div class="pic" id="rep">👂</div><div class="qq">소리를 듣고 단어를 찾아요</div>${choice(SH([w,...pool]).map(x=>({a:x,t:x})))}`);G.rep=r=>en(w,r)}
+ if(G.l===13)teamQ(q.d,['ar','or','ir','ur','er'],'r과 짝꿍인 소리는?');
+ if(G.l===14){const[w,e]=q.w;G.word=w;G.emo=e;G.pos=0;const extra=SH('abcdefghiklmnoprstuvw'.split('').filter(c=>!w.includes(c))).slice(0,3);
+  st(`<div class="pic" id="rep">${e}</div><div class="slots">${w.split('').map(()=>'<span></span>').join('')}</div><div class="tiles">${SH([...w.split(''),...extra]).map(c=>`<button data-t="${c}">${c}</button>`).join('')}</div>`);G.rep=r=>en(r<.8?w.split('').join(', ')+'. '+w:w,r)}
+ setTimeout(()=>G&&G.rep&&G.rep(.92),250)}
+$('#stage').addEventListener('click',e=>{if(!G)return;if(e.target.closest('#again')||e.target.closest('#rep')){G.rep(.92);return}if(e.target.closest('#slow')){G.rep(.65);return}if(G.lock)return;
  const t=e.target.closest('[data-t]');if(t){const w=G.word;if(t.dataset.t===w[G.pos]){t.disabled=true;const sl=$$('.slots span')[G.pos];sl.textContent=t.dataset.t;sl.classList.add('f');S.step();en(t.dataset.t,.9);G.pos++;if(G.pos===w.length)ok(t)}else{S.wrong();G.miss++;t.style.animation='shake .4s';setTimeout(()=>t.style.animation='',400)}return}
- const b=e.target.closest('[data-a]');if(!b||b.classList.contains('no'))return;if(b.dataset.a===G.ans){b.classList.add('yes');ok(b)}else{b.classList.add('no');S.wrong();G.miss++;if(G.l===0||G.l===9)en(b.dataset.a)}});
+ const b=e.target.closest('[data-a]');if(!b||b.classList.contains('no'))return;if(b.dataset.a===G.ans){b.classList.add('yes');ok(b)}else{b.classList.add('no');S.wrong();G.miss++;if(G.l===0||G.l===9||G.l===12)en(b.dataset.a)}});
 function ok(el){G.lock=true;S.correct();burstAt(el,30);const w=G.word;const card=(G.emo?G.emo+' ':'')+w;
- $('#fact').textContent=card;if(G.l!==9&&!save.w.includes(card)){save.w.push(card);persist()}
- setTimeout(()=>en(G.l===9?w:`${P(['Great','Good job','Nice','Super','Well done'])}! ${w}.`),150);G.k++;setTimeout(ask,G.l===9?2600:1900)}
-function end(){const n=G.q.length,s=G.miss<=1?3:G.miss<=4?2:1;save.st[G.l]=Math.max(save.st[G.l]||0,s);persist();S.fanfare();rain(160);koen('정말 잘했어!','Excellent!');
+ $('#fact').textContent=card;if(![9,11,12].includes(G.l)&&!save.w.includes(card)){save.w.push(card);persist()}
+ setTimeout(()=>en(G.l===9?w:`${P(CHEER)} ${w}.`),150);G.k++;setTimeout(ask,G.l===9?2600:1900)}
+function end(){const n=G.q.length,s=G.miss<=1?3:G.miss<=4?2:1;save.st[G.l]=Math.max(save.st[G.l]||0,s);persist();S.fanfare();rain(160);koen('정말 잘했어!','Great job! You did it!');
  modal(`<div class="e">${'⭐'.repeat(s)}</div><h3>${LV[G.l][1]} 끝!</h3><p>${n}문제 중 실수 ${G.miss}번</p>`,[[G.l<LV.length-1?'다음 단계 ▶':'단계 고르기',()=>G.l<LV.length-1?start(G.l+1):close()],['다시 하기 🔁',()=>start(G.l)],['그만하기',close]])}
 function close(){$('#play').classList.remove('on');document.body.style.overflow='';G=null;try{speechSynthesis.cancel()}catch(e){}renderLv()}
 let arm=0;$('#back').onclick=()=>{if(Date.now()-arm<2500){close();return}arm=Date.now();$('#back').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('#back').textContent='← 그만하기',2500)};

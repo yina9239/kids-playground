@@ -57,7 +57,8 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
 .pbar h2{margin:0;flex:1;font-weight:400;font-size:clamp(19px,3vw,26px)}
 .hud{display:flex;gap:8px}
 .hud span{background:#fff;border-radius:999px;padding:4px 12px;font-size:20px;box-shadow:0 3px 0 #0001}
-.mz{flex:1;min-height:0;display:grid;place-items:center;padding:0 10px 10px;position:relative}
+.mz{flex:1;min-height:0;display:grid;place-items:center;padding:0 10px 10px;position:relative;overflow:hidden}
+#cv{transform-origin:50% 50%;transition:transform .05s}
 #cv{touch-action:none;border-radius:20px;background:#fff;box-shadow:0 8px 0 #0001}
 .hint{text-align:center;color:#3b8f75;padding-bottom:10px;font-size:17px}
 .pop{position:absolute;pointer-events:none;font-size:28px;font-weight:700;color:#e67700;animation:up 1s forwards;text-shadow:0 2px 0 #fff}
@@ -67,8 +68,8 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
 </style>
 <header class="top"><h1>🌀 미로 <span>놀이터</span></h1><a class="bb" href="../#maze">🏠 놀이터</a><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button></header>
 <main class="wrap"><div class="card" style="padding:16px 20px">손가락으로 길을 그려서 친구를 목적지까지 데려다줘요. 미로는 할 때마다 새로 만들어져요!
-<div class="legend"><span>⭐ 별 +10점</span><span>💎 보석 +30점</span><span>💣🕳️🔥 함정은 피해요! (❤️ 하나 줄어요)</span><span>❤️ 남은 하트 +20점</span></div></div><div class="lvs" id="lvs"></div></main>
-<section id="play"><div class="pbar"><button class="bb" id="back">← 그만하기</button><h2 id="pTitle"></h2><div class="hud"><span id="hearts"></span><span id="score"></span></div><button class="bb" id="newBtn">🔄 새 미로</button></div>
+<div class="legend"><span>⭐ 별 +10점</span><span>💎 보석 +30점</span><span>💣🕳️🔥 함정은 피해요! (❤️ 하나 줄어요)</span><span>❤️ 남은 하트 +20점</span><span>🔍 두 손가락으로 벌리면 커져요 · 💡 힌트는 점선으로 2초 동안 길을 보여 줘요</span></div></div><div class="lvs" id="lvs"></div></main>
+<section id="play"><div class="pbar"><button class="bb" id="back">← 그만하기</button><h2 id="pTitle"></h2><div class="hud"><span id="hearts"></span><span id="score"></span></div><button class="bb" id="hintBtn">💡 힌트</button><button class="bb" id="zIn" aria-label="크게">➕</button><button class="bb" id="zOut" aria-label="작게">➖</button><button class="bb" id="newBtn">🔄 새 미로</button></div>
 <div class="mz" id="mz"><canvas id="cv"></canvas></div><div class="hint" id="hint"></div></section>
 
 <div id="modal"><div class="mbox" id="mbox"></div></div>
@@ -105,7 +106,14 @@ let KOV=null;
 function pickKo(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;const sc=v=>{const n=v.name;let s=0;if(/premium|프리미엄/i.test(n))s+=60;if(/enhanced|향상/i.test(n))s+=50;if(/natural|neural|online/i.test(n))s+=45;if(/yuna|유나/i.test(n))s+=30;if(/sora|소라|jian|google|sunhi|선희|heami/i.test(n))s+=20;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;if(v.localService)s+=3;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
 try{KOV=pickKo();speechSynthesis.onvoiceschanged=()=>{KOV=pickKo()}}catch(e){}
 const clean=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[★☆⭐·•~「」『』]/g,' ').replace(/\s+/g,' ').trim();
-function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{const x=clean(t);if(!x)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(!KOV)KOV=pickKo();if(KOV)u.voice=KOV;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+// 항상 한국어 음성을 직접 지정한다 (다른 페이지에서 쓴 영어 음성이 남아 섞이는 것을 막음)
+function getKo(){if(!KOV)KOV=pickKo();return KOV}
+function speakKo(x,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';const v=getKo();if(v)u.voice=v;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+let sayWait=null;
+function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;const x=clean(t);if(!x)return;
+ if(getKo()){speakKo(x,rate);return}
+ // 음성 목록이 아직 안 왔으면 잠깐 기다렸다가 한국어 음성으로 말한다
+ clearInterval(sayWait);let n=0;try{speechSynthesis.getVoices()}catch(e){}sayWait=setInterval(()=>{n++;if(getKo()||n>15){clearInterval(sayWait);speakKo(x,rate)}},100)}
 function bindToggles(){const a=$('#sndBtn'),b=$('#vocBtn');const f=()=>{a.innerHTML=soundOn?'🔊<span class="lbl"> 소리</span>':'🔇<span class="lbl"> 소리 꺼짐</span>';a.classList.toggle('off',!soundOn);b.innerHTML=voiceOn?'🗣️<span class="lbl"> 목소리</span>':'🤐<span class="lbl"> 목소리 꺼짐</span>';b.classList.toggle('off',!voiceOn)};
  a.onclick=()=>{soundOn=!soundOn;save.sound=soundOn;persist();f()};b.onclick=()=>{voiceOn=!voiceOn;save.voice=voiceOn;persist();f();if(voiceOn)say('목소리 켰어.')};f();addReset()}
 function addReset(){const top=$('.top');if(!top||$('#rstBtn'))return;const b=document.createElement('button');b.className='bb';b.id='rstBtn';b.innerHTML='🗑️<span class="lbl"> 기록 지우기</span>';b.onclick=()=>{S.tap();modal('<div class="e">🗑️</div><h3>처음부터 다시 할까요?</h3><p>이 놀이터에서 모은 별, 카드, 기록이 모두 지워져요.</p>',[['아니요, 그대로 둘래요',()=>{}],['네, 모두 지울래요',()=>{const k={sound:save.sound,voice:save.voice};try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){}location.reload()}]])};top.appendChild(b)}
@@ -133,7 +141,7 @@ function gen(n){const W=Array.from({length:n*n},()=>[1,1,1,1]);const seen=new Ui
  for(let k=0;k<Math.floor(n*n*.045);k++){const x=R(0,n-1),y=R(0,n-1),c=y*n+x;if(x<n-1&&Math.random()<.5){W[c][1]=0;W[c+1][3]=0}else if(y<n-1){W[c][2]=0;W[c+n][0]=0}}
  return W}
 function openTo(W,n,a,b){if(b===a+1&&a%n!==n-1)return!W[a][1];if(b===a-1&&a%n!==0)return!W[a][3];if(b===a+n)return!W[a][2];if(b===a-n)return!W[a][0];return false}
-function bfs(W,n,block){const prev=new Int32Array(n*n).fill(-1);prev[0]=0;const q=[0];while(q.length){const c=q.shift();for(const nb of[c-n,c+1,c+n,c-1]){if(nb<0||nb>=n*n||prev[nb]>=0||block.has(nb)||!openTo(W,n,c,nb))continue;prev[nb]=c;q.push(nb)}}return prev}
+function bfs(W,n,block,st=0){const prev=new Int32Array(n*n).fill(-1);prev[st]=st;const q=[st];while(q.length){const c=q.shift();for(const nb of[c-n,c+1,c+n,c-1]){if(nb<0||nb>=n*n||prev[nb]>=0||block.has(nb)||!openTo(W,n,c,nb))continue;prev[nb]=c;q.push(nb)}}return prev}
 let G=null;
 function start(l){const sz=$('#mz').getBoundingClientRect();let n=LV[l][0];const maxN=Math.floor(Math.min(innerWidth,innerHeight*1.1)/26);if(n>maxN)n=Math.max(8,maxN);
  const W=gen(n);const haz=new Map();const kind=LV[l][8];const need=Math.round(n*n*LV[l][5]);const sol=(()=>{const pv=bfs(W,n,new Set());const p=[];let c=n*n-1;while(c!==0){p.push(c);c=pv[c]}return new Set(p)})();
@@ -143,12 +151,12 @@ function start(l){const sz=$('#mz').getBoundingClientRect();let n=LV[l][0];const
  // 별과 보석: 막다른 길 우선
  const dead=SH([...Array(n*n).keys()].filter(c=>c!==0&&c!==n*n-1&&!haz.has(c)&&W[c].reduce((a,b)=>a+b,0)===3));const free=SH([...Array(n*n).keys()].filter(c=>c!==0&&c!==n*n-1&&!haz.has(c)));
  const items=new Map();const pool=[...dead,...free];for(const c of pool){if(items.size>=LV[l][6]+LV[l][7])break;if(!items.has(c))items.set(c,items.size<LV[l][7]?'💎':'⭐')}
- G={l,n,W,haz,items,items0:new Map(items),path:[0],score:0,hearts:3,done:false,drag:false,t0:Date.now(),hit:0};$('#play').classList.add('on');document.body.style.overflow='hidden';const[b,a]=COLS[l];$('#play').style.background=b;G.col=a;
+ VZ.z=1;applyZ();G={l,n,W,haz,items,items0:new Map(items),path:[0],score:0,hearts:3,done:false,drag:false,t0:Date.now(),hit:0};$('#play').classList.add('on');document.body.style.overflow='hidden';const[b,a]=COLS[l];$('#play').style.background=b;G.col=a;
  $('#pTitle').textContent=`${l+1}. ${LV[l][3]}`;$('#hint').textContent=`${LV[l][1]}를 눌러 ${LV[l][2]}까지 길을 그려요. 함정은 피해 가요!`;size();draw();hud()}
 function hud(){$('#hearts').textContent='❤️'.repeat(G.hearts)+'🤍'.repeat(3-G.hearts);$('#score').textContent=`⭐ ${G.score}점`}
 function size(){const box=$('#mz').getBoundingClientRect();const s=Math.max(200,Math.min(box.width-10,box.height-10));const cv=$('#cv'),dpr=devicePixelRatio||1;cv.style.width=cv.style.height=s+'px';cv.width=cv.height=Math.round(s*dpr);G.px=s;G.dpr=dpr}
 addEventListener('resize',()=>{if(G){size();draw()}});
-function draw(flash){const cv=$('#cv'),c=cv.getContext('2d'),n=G.n,s=G.px,pad=s*.025,cs=(s-pad*2)/n;G.cs=cs;G.pad=pad;c.setTransform(G.dpr,0,0,G.dpr,0,0);c.clearRect(0,0,s,s);
+function draw(flash,hint){const cv=$('#cv'),c=cv.getContext('2d'),n=G.n,s=G.px,pad=s*.025,cs=(s-pad*2)/n;G.cs=cs;G.pad=pad;c.setTransform(G.dpr,0,0,G.dpr,0,0);c.clearRect(0,0,s,s);
  const ctr=i=>[pad+(i%n+.5)*cs,pad+((i/n|0)+.5)*cs];
  G.haz.forEach((k,i)=>{const[x,y]=ctr(i);c.fillStyle=k==='🔥'?'#ffe3e3':k==='💣'?'#f1f3f5':'#e9ecef';c.fillRect(x-cs/2+1,y-cs/2+1,cs-2,cs-2)});
  c.lineCap=c.lineJoin='round';c.strokeStyle=G.col+'aa';c.lineWidth=cs*.42;c.beginPath();G.path.forEach((p,k)=>{const[x,y]=ctr(p);k?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
@@ -158,12 +166,21 @@ function draw(flash){const cv=$('#cv'),c=cv.getContext('2d'),n=G.n,s=G.px,pad=s*
  G.haz.forEach((k,i)=>{const[x,y]=ctr(i);c.fillText(k,x,y)});G.items.forEach((k,i)=>{const[x,y]=ctr(i);c.fillText(k,x,y)});
  const[gx,gy]=ctr(n*n-1);c.font=`${cs*.8}px sans-serif`;c.fillText(LV[G.l][2],gx,gy);
  const[hx,hy]=ctr(G.path[G.path.length-1]);c.font=`${cs*.85}px sans-serif`;c.fillText(LV[G.l][1],hx,hy);
+ if(hint){c.save();c.strokeStyle='#f76707';c.lineWidth=Math.max(3,cs*.16);c.setLineDash([cs*.25,cs*.22]);c.beginPath();hint.forEach((p,k)=>{const[x,y]=ctr(p);k?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.restore()}
  if(flash){c.fillStyle='rgba(255,80,80,.25)';c.fillRect(0,0,s,s)}}
 function cellAt(e){const r=$('#cv').getBoundingClientRect();const x=(e.clientX-r.left-G.pad)/G.cs,y=(e.clientY-r.top-G.pad)/G.cs;if(x<0||y<0||x>=G.n||y>=G.n)return -1;return(y|0)*G.n+(x|0)}
 function popAt(i,t){const n=G.n,r=$('#cv').getBoundingClientRect(),m=$('#mz').getBoundingClientRect();const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=(r.left-m.left+G.pad+(i%n)*G.cs)+'px';d.style.top=(r.top-m.top+G.pad+(i/n|0)*G.cs-10)+'px';$('#mz').appendChild(d);setTimeout(()=>d.remove(),1000)}
-const mcv=$('#cv');
-mcv.addEventListener('pointerdown',e=>{if(!G||G.done)return;const c=cellAt(e);const head=G.path[G.path.length-1];if(c===head||G.path.includes(c)){G.drag=true;if(c!==head){G.path=G.path.slice(0,G.path.indexOf(c)+1);draw()}try{mcv.setPointerCapture(e.pointerId)}catch(_){}}});
-mcv.addEventListener('pointermove',e=>{if(!G||!G.drag||G.done)return;const c=cellAt(e);if(c<0)return;let guard=0;
+const mcv=$('#cv');const VZ={z:1,tx:0,ty:0};const ptrs=new Map();let pinch=null;
+function applyZ(){const m=$('#mz').getBoundingClientRect();const w=G?G.px:0;if(VZ.z<=1.01){VZ.z=1;VZ.tx=0;VZ.ty=0}else{const lim=w*VZ.z*.5;VZ.tx=Math.max(-lim,Math.min(lim,VZ.tx));VZ.ty=Math.max(-lim,Math.min(lim,VZ.ty))}mcv.style.transform=`translate(${VZ.tx}px,${VZ.ty}px) scale(${VZ.z})`}
+function zoomBy(f){VZ.z=Math.max(1,Math.min(4,VZ.z*f));applyZ()}
+$('#zIn').onclick=()=>{S.tap();zoomBy(1.4)};$('#zOut').onclick=()=>{S.tap();zoomBy(1/1.4)};
+$('#hintBtn').onclick=()=>{if(!G||G.done)return;const head=G.path[G.path.length-1];const pv=bfs(G.W,G.n,new Set(G.haz.keys()),head);const goal=G.n*G.n-1;if(pv[goal]<0)return;const p=[];let c=goal;while(c!==head){p.push(c);c=pv[c]}p.push(head);p.reverse();G.hints=(G.hints||0)+1;S.twinkle();say('점선을 따라가 봐.');draw(false,p);clearTimeout(G.hintT);G.hintT=setTimeout(()=>{if(G&&!G.done)draw()},2000)};
+mcv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){if(G)G.drag=false;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],z:VZ.z,tx:VZ.tx,ty:VZ.ty}}},true);
+mcv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);VZ.z=Math.max(1,Math.min(4,pinch.z*d/pinch.d));VZ.tx=pinch.tx+(a[0]+b[0])/2-pinch.m[0];VZ.ty=pinch.ty+(a[1]+b[1])/2-pinch.m[1];applyZ();e.stopImmediatePropagation()}},true);
+['pointerup','pointercancel'].forEach(t=>mcv.addEventListener(t,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null},true));
+$('#mz').addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15)},{passive:false});
+mcv.addEventListener('pointerdown',e=>{if(!G||G.done||ptrs.size>1)return;const c=cellAt(e);const head=G.path[G.path.length-1];if(c===head||G.path.includes(c)){G.drag=true;if(c!==head){G.path=G.path.slice(0,G.path.indexOf(c)+1);draw()}try{mcv.setPointerCapture(e.pointerId)}catch(_){}}});
+mcv.addEventListener('pointermove',e=>{if(!G||!G.drag||G.done||pinch)return;const c=cellAt(e);if(c<0)return;let guard=0;
  while(guard++<4){const head=G.path[G.path.length-1];if(c===head)break;const prev=G.path[G.path.length-2];const n=G.n,hx=head%n,hy=head/n|0,cx=c%n,cy=c/n|0;let nb;if(Math.abs(cx-hx)>=Math.abs(cy-hy))nb=head+Math.sign(cx-hx);else nb=head+n*Math.sign(cy-hy);
   if(nb===prev){G.path.pop();continue}
   if(!openTo(G.W,n,head,nb))break; // 벽: 소리 없이 멈춤
@@ -179,7 +196,7 @@ function trap(i){G.drag=false;G.hearts--;G.hit++;const k=G.haz.get(i);noise(0,.3
  if(G.hearts<=0){G.done=true;say(msg+' 하트가 다 떨어졌어. 다시 해 보자.');setTimeout(()=>modal(`<div class="e">💔</div><h3>하트가 없어요</h3><p>함정을 잘 피해서 다시 도전해 봐요!</p>`,[['같은 미로 다시 🔁',()=>retry()],['새 미로 🔄',()=>start(G.l)],['그만하기',close]]),900);return}
  say(msg+' 다른 길로 가 보자.')}
 function retry(){const g=G;G={...g,path:[0],hearts:3,score:0,done:false,drag:false,hit:0};G.items=new Map(g.items0||g.items);draw();hud()}
-function win(){G.done=true;G.drag=false;const bonus=50+G.hearts*20;G.score+=bonus;hud();const l=G.l;save.clr[l]=(save.clr[l]||0)+1;const best=G.score>(save.hi[l]||0);if(best)save.hi[l]=G.score;persist();
+function win(){G.done=true;G.drag=false;const bonus=50+G.hearts*20-Math.min(30,(G.hints||0)*10);G.score+=bonus;hud();const l=G.l;save.clr[l]=(save.clr[l]||0)+1;const best=G.score>(save.hi[l]||0);if(best)save.hi[l]=G.score;persist();
  // 신나는 빵파레와 불꽃놀이
  S.fanfare();setTimeout(()=>S.fanfare(),2600);rain(260);const r=$('#cv').getBoundingClientRect();for(let k=0;k<10;k++)setTimeout(()=>{burst(r.left+Math.random()*r.width,r.top+Math.random()*r.height*.7,60,1.3);noise(0,.25,.12,3000)},k*280);
  popAt(G.n*G.n-1,`+${bonus}`);say(P(['도착! 정말 멋지다!','우와, 도착했어! 최고야!','해냈다! 길 찾기 박사네!']));

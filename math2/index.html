@@ -478,7 +478,11 @@ const S={
 };
 let KOV=null;function pickKo(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;const sc=v=>{const n=v.name;let s=0;if(/premium|프리미엄/i.test(n))s+=60;if(/enhanced|향상/i.test(n))s+=50;if(/natural|neural|online/i.test(n))s+=45;if(/yuna|유나/i.test(n))s+=30;if(/sora|소라|jian|google|sunhi|선희|heami/i.test(n))s+=20;if(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|novelty|bad news|bells|bubbles|boing|jester|organ|superstar|trinoids|whisper|zarvox|albert|cellos|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;if(v.localService)s+=3;return s};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
 try{KOV=pickKo();speechSynthesis.onvoiceschanged=()=>{KOV=pickKo()}}catch(e){}
-function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;try{const x=String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[★☆⭐·•~「」]/g,' ').replace(/\s+/g,' ').trim();if(!x)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(!KOV)KOV=pickKo();if(KOV)u.voice=KOV;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function getKo(){if(!KOV)KOV=pickKo();return KOV}
+const clean=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[★☆⭐·•~「」]/g,' ').replace(/\s+/g,' ').trim();
+function speakKo(x,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';const v=getKo();if(v)u.voice=v;u.rate=Math.min(1.05,.98*rate);u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+let sayWait=null;
+function say(t,rate=1){if(!voiceOn||!('speechSynthesis' in window))return;const x=clean(t);if(!x)return;if(getKo()){speakKo(x,rate);return}clearInterval(sayWait);let n=0;try{speechSynthesis.getVoices()}catch(e){}sayWait=setInterval(()=>{n++;if(getKo()||n>15){clearInterval(sayWait);speakKo(x,rate)}},100)}
 
 /* ---------- 색종이 ---------- */
 const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
