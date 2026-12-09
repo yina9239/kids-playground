@@ -42,6 +42,11 @@ button:focus-visible{outline:4px solid var(--purple);outline-offset:2px}
 .thumbs{display:flex;gap:10px;overflow-x:auto;padding:2px 12px 10px;flex:none}
 .thumbs button{flex:none;width:72px;height:72px;border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--line);padding:3px;position:relative;overflow:hidden}
 .thumbs button.sel{outline:4px solid var(--pink)}
+.photob{background:#d3f9d8!important}
+#shot{position:fixed;inset:0;z-index:60;background:#0008;display:none;align-items:center;justify-content:center;padding:16px}#shot.on{display:flex}
+#shot .box{background:#fff;border-radius:24px;padding:14px;max-width:min(560px,96vw);max-height:94vh;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+#shot img{max-width:100%;max-height:62vh;border-radius:12px;box-shadow:0 4px 14px #0002;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#shot .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#shot a,#shot button{min-height:50px;border-radius:16px;padding:0 18px;font-size:18px;display:inline-flex;align-items:center;background:#ffdeeb;color:#2b2d42;text-decoration:none;box-shadow:0 4px 0 #f3b5cc}
 .thumbs button.done::after{content:'⭐';position:absolute;right:2px;top:0;font-size:16px}
 .thumbs button.painted:not(.done)::after{content:'🖌️';position:absolute;right:2px;top:0;font-size:14px}
 .thumbs img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
@@ -109,7 +114,7 @@ button:focus-visible{outline:4px solid var(--purple);outline-offset:2px}
  .mode button,.tbtn,.zrow .tbtn{min-height:36px;font-size:14px}.tbtn.big{min-height:40px;font-size:16px}.bsz{padding:2px 8px}.stks{max-height:none}.stks .g{grid-template-columns:repeat(6,1fr)}}
 </style>
 <div id="app">
-  <div class="bar"><h2 id="cName">🎨 반짝반짝 색칠 놀이터</h2><span class="pill" id="cCnt"></span><a class="bb" href="../#color" style="text-decoration:none;color:inherit">🏠<span class="lbl"> 놀이터</span></a><button class="bb" id="stkBtn">💖<span class="lbl"> 모은 스티커</span></button><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button><button class="bb" id="rstBtn">🗑️<span class="lbl"> 기록 지우기</span></button></div>
+  <div class="bar"><h2 id="cName">🎨 반짝반짝 색칠 놀이터</h2><span class="pill" id="cCnt"></span><a class="bb" href="../#color" style="text-decoration:none;color:inherit">🏠<span class="lbl"> 놀이터</span></a><button class="bb photob" id="photoBtn">📸<span class="lbl"> 사진첩에 저장</span></button><button class="bb" id="stkBtn">💖<span class="lbl"> 모은 스티커</span></button><button class="bb" id="sndBtn"></button><button class="bb" id="vocBtn"></button><button class="bb" id="rstBtn">🗑️<span class="lbl"> 기록 지우기</span></button></div>
   <div class="ccats" id="ccats"></div>
   <div class="thumbs" id="thumbs"></div>
   <div class="cwrap"><div class="paper" id="paper"></div>
@@ -907,7 +912,16 @@ $('#cUndo').onclick=()=>{if(!undoS.length||!pc){S.wrong();return}popUndo();S.tap
 let resetArm=0;$('#cReset').onclick=()=>{if(!pc)return;if(Date.now()-resetArm>2500){resetArm=Date.now();$('#cReset').textContent='한 번 더 누르면 지워져요';setTimeout(()=>$('#cReset').textContent='🧽 모두 지우기',2500);return}S.magic();say('깨끗하게 지웠어. 다시 칠해 보자!');DB.del('paint',cId).then(()=>loadPage(cId))};
 $('#cDone').onclick=()=>{if(!pc)return;const m=meta(cId),v=pct(),need=m.color?2:30;if(v<need){S.wrong();cmsg('아직 하얀 곳이 많아요. 조금 더 칠해 볼까? 🖌️');say('아직 하얀 곳이 많아요. 조금 더 칠해 볼까?');return}
  m.done=1;if(!m.b)saveIdx();renderThumbs();$('#paper').classList.add('done');
- celebrate(`${m.n} 완성!`,'정말 멋지게 칠했어요!','🎨',[['다음 도안 칠하기 🎨',()=>{const L=allPages().filter(p=>p.c===m.c);const i=L.findIndex(p=>p.id===m.id);loadPage(L[(i+1)%L.length].id)}],['이 그림 더 꾸미기 ✨',()=>{}]])};
+ celebrate(`${m.n} 완성!`,'정말 멋지게 칠했어요!','🎨',[['📸 사진첩에 저장',()=>savePhoto()],['다음 도안 칠하기 🎨',()=>{const L=allPages().filter(p=>p.c===m.c);const i=L.findIndex(p=>p.id===m.id);loadPage(L[(i+1)%L.length].id)}],['이 그림 더 꾸미기 ✨',()=>{}]])};
+/* ---------- 사진첩에 저장 ---------- */
+document.body.insertAdjacentHTML('beforeend','<div id="shot"><div class="box"><b style="font-weight:400;font-size:22px">📸 내 그림</b><img id="shotImg" alt="내가 색칠한 그림"><div id="shotTip" style="font-size:16px;color:#7a5c6d">그림을 <b style="font-weight:400;color:#d6336c">손가락으로 길게 누르고</b> ‘사진 앱에 저장’을 누르면 사진첩에 들어가요.</div><div class="row"><a id="shotDl" download="내그림.png">💾 파일로 받기</a><button id="shotX">닫기</button></div></div></div>');
+$('#shotX').onclick=()=>{$('#shot').classList.remove('on');S.tap()};
+function artCanvas(){const was=selS;selS=-1;renderStk();const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,CW,CH);x.drawImage(pc,0,0);const li=$('#paper .line');if(li){x.globalCompositeOperation='multiply';x.drawImage(li,0,0,CW,CH);x.globalCompositeOperation='source-over'}x.drawImage(sc,0,0);selS=was;renderStk();return c}
+async function savePhoto(){if(!pc){S.wrong();return}const m=meta(cId)||{n:'내 그림'};const name=`${m.n||'내 그림'} 색칠`.replace(/[\\/:*?"<>|]/g,'');let c;try{c=artCanvas()}catch(e){cmsg('이 그림은 저장할 수 없어요');return}S.magic();
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+ try{const file=new File([blob],name+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});say('공유 창에서 이미지 저장을 누르면 사진첩에 들어가.');return}}catch(e){if(e&&e.name==='AbortError')return}
+ const url=URL.createObjectURL(blob);$('#shotImg').src=url;$('#shotDl').href=url;$('#shotDl').download=name+'.png';$('#shot').classList.add('on');say('그림을 길게 누르면 사진첩에 저장할 수 있어.')}
+$('#photoBtn').onclick=savePhoto;
 let delArm=0;$('#cDel').onclick=async()=>{if(Date.now()-delArm>2500){delArm=Date.now();$('#cDel').textContent='한 번 더 누르면 지워져요';setTimeout(()=>$('#cDel').textContent='🗑️ 이 도안 지우기',2500);return}
  const id=cId;IDX.list=IDX.list.filter(p=>p.id!==id);await saveIdx();await DB.del('pages',id);await DB.del('paint',id);openCat('my')};
 addEventListener('resize',sizeSheet);
