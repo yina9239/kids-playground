@@ -43,6 +43,7 @@ button:focus-visible{outline:4px solid var(--purple);outline-offset:2px}
 .thumbs button{flex:none;width:72px;height:72px;border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--line);padding:3px;position:relative;overflow:hidden}
 .thumbs button.sel{outline:4px solid var(--pink)}
 .thumbs button.done::after{content:'⭐';position:absolute;right:2px;top:0;font-size:16px}
+.thumbs button.painted:not(.done)::after{content:'🖌️';position:absolute;right:2px;top:0;font-size:14px}
 .thumbs img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .cwrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;padding:0 12px 12px}
 .paper{min-height:0;position:relative;overflow:hidden}
@@ -814,7 +815,7 @@ $('#ssizes').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;sSiz
 /* ---------- 탭과 도안 목록 ---------- */
 function renderCats(){$('#ccats').hidden=cats().length<2;$('#ccats').innerHTML=cats().map(([k,n,e])=>`<button data-cat="${k}" class="${k===cCat?'sel':''}">${e} ${n} <small>${allPages().filter(p=>p.c===k).length}</small></button>`).join('')}
 async function renderThumbs(){const L=allPages().filter(p=>p.c===cCat);const box=$('#thumbs');box.innerHTML=(cCat==='my'?'<button data-up="1" style="font-size:14px;line-height:1.2">📷<br>사진<br>불러오기</button>':'')+L.map(p=>`<button data-p="${p.id}" class="${p.id===cId?'sel ':''}${p.done?'done':''}" aria-label="${p.n}"><img alt=""></button>`).join('');
- for(const p of L){const b=box.querySelector(`[data-p="${p.id}"] img`);if(p.b){if(b)b.src=DZ.get(p.k,p.i).url;continue}const rec=await DB.get('pages',p.id);if(b&&rec)b.src=rec.thumb}
+ for(const p of L){const b=box.querySelector(`[data-p="${p.id}"] img`);if(!b)continue;const pr=await DB.get('paint',p.id);if(pr&&pr.t){b.src=pr.t;b.parentElement.classList.add('painted');continue}if(p.b){b.src=DZ.get(p.k,p.i).url;continue}const rec=await DB.get('pages',p.id);if(rec)b.src=rec.thumb}
  const s=box.querySelector('.sel');if(s)s.scrollIntoView({inline:'center',block:'nearest'})}
 $('#ccats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;S.magic();openCat(b.dataset.cat)};
 function openCat(k){cCat=k;renderCats();const f=allPages().find(p=>p.c===k);if(f)loadPage(f.id);else{cId=null;renderThumbs();emptyState()}}
@@ -825,7 +826,7 @@ function emptyState(){pc=null;$('#cDel').hidden=true;$('#cCnt').textContent='';
 
 /* ---------- 종이 ---------- */
 function sizeSheet(){const pp=$('#paper'),sh=$('#paper .sheet');if(!sh)return;const W=pp.clientWidth,H=pp.clientHeight-10,ar=CH/CW;let w=W,h=W*ar;if(h>H){h=H;w=H/ar}sh.style.width=w+'px';sh.style.height=h+'px';sh.style.left=(W-w)/2+'px';sh.style.top=Math.max(0,(H-h)/2)+'px';applyV()}
-async function loadPage(id){const m=meta(id);if(!m)return;let rec;if(m.b){const d=DZ.get(m.k,m.i);m.w=d.w;m.h=d.h;rec={img:d.url}}else rec=await DB.get('pages',id);if(!rec){cmsg('도안을 찾을 수 없어요');return}
+async function loadPage(id){if(cId&&cId!==id)await saveNow();const m=meta(id);if(!m)return;let rec;if(m.b){const d=DZ.get(m.k,m.i);m.w=d.w;m.h=d.h;rec={img:d.url}}else rec=await DB.get('pages',id);if(!rec){cmsg('도안을 찾을 수 없어요');return}
  cId=id;cCat=m.c;undoS=[];$('#paper').classList.remove('done');$('#cDel').hidden=m.c!=='my';
  CW=1000;CH=Math.round(1000*m.h/m.w);
  $('#paper').innerHTML=`<div class="sheet"><canvas class="pnt" width="${CW}" height="${CH}"></canvas><img class="line" alt="" src="${rec.img}"><canvas class="stk" width="${CW}" height="${CH}"></canvas></div>`;
@@ -892,7 +893,14 @@ function brush(a,b,e){const x=RMASK?TX:px;if(RMASK&&(TMP.width!==CW||TMP.height!
  if(cCol==='glitter'||cCol==='gold'||cCol==='galaxy'){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/10)+1;for(let i=0;i<n;i++){if(Math.random()<.55){const t=Math.random();x.fillStyle=cCol==='gold'?P(['#fffbe0','#fff']):cCol==='galaxy'?P(['#fff','#ffe66d','#ff9ecf']):P(['#fff','#fff8b0','#fff']);x.beginPath();x.arc(a[0]+(b[0]-a[0])*t+(Math.random()-.5)*w*.8,a[1]+(b[1]-a[1])*t+(Math.random()-.5)*w*.8,Math.random()*w*.09+1.5,0,7);x.fill()}}}
  if(RMASK){const w2=w*1.2+12;const bx=Math.max(0,Math.floor(Math.min(a[0],b[0])-w2)),by=Math.max(0,Math.floor(Math.min(a[1],b[1])-w2)),bw=Math.min(CW,Math.ceil(Math.max(a[0],b[0])+w2))-bx,bh=Math.min(CH,Math.ceil(Math.max(a[1],b[1])+w2))-by;if(bw>0&&bh>0){TX.globalCompositeOperation='destination-in';TX.drawImage(RMASK,bx,by,bw,bh,bx,by,bw,bh);TX.globalCompositeOperation='source-over';px.drawImage(TMP,bx,by,bw,bh,bx,by,bw,bh);TX.clearRect(bx,by,bw,bh)}}
  const now=performance.now();if(now-brushT>130){brushT=now;const ix=PAL.indexOf(cCol);S.fill((ix<0?0:ix)+R(0,4));burst(e.clientX,e.clientY,2,.35,col.startsWith('#')?col:null)}}
-let saveT=0;function savePaint(){clearTimeout(saveT);const id=cId;saveT=setTimeout(()=>{if(!pc||id!==cId)return;DB.put('paint',id,{p:pc.toDataURL('image/jpeg',.82),o:STKO,sb:stkBg?stkBg.src:null})},400)}
+let saveT=0;// 칠한 그림 저장: 잠깐 모았다가 저장하고, 페이지를 바꾸거나 앱을 닫을 때는 바로 저장
+let dirty=false;
+function makeThumb(){try{const W=220,Hh=Math.round(220*CH/CW);const c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,Hh);x.drawImage(pc,0,0,W,Hh);const li=$('#paper .line');if(li&&li.complete){x.globalCompositeOperation='multiply';x.drawImage(li,0,0,W,Hh);x.globalCompositeOperation='source-over'}x.drawImage(sc,0,0,W,Hh);return c.toDataURL('image/jpeg',.8)}catch(e){return null}}
+function saveNow(){clearTimeout(saveT);if(!dirty||!pc||!cId)return Promise.resolve();dirty=false;const id=cId;const rec={p:pc.toDataURL('image/jpeg',.85),o:STKO,sb:stkBg?stkBg.src:null,t:makeThumb(),at:Date.now()};
+ const tb=document.querySelector(`#thumbs [data-p="${id}"] img`);if(tb&&rec.t){tb.src=rec.t;tb.parentElement.classList.add('painted')}return DB.put('paint',id,rec)}
+function savePaint(){dirty=true;clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow()});addEventListener('pagehide',()=>saveNow());addEventListener('beforeunload',()=>saveNow());
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function pct(){if(!pc)return 0;const t=document.createElement('canvas');t.width=80;t.height=Math.round(80*CH/CW);const c=t.getContext('2d');c.drawImage(pc,0,0,t.width,t.height);const d=c.getImageData(0,0,t.width,t.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]<738)n++;return Math.round(n/(t.width*t.height)*100)}
 function upPct(){$('#cCnt').textContent=pc?`🖌️ ${pct()}% 칠했어요`:''}
 $('#cUndo').onclick=()=>{if(!undoS.length||!pc){S.wrong();return}popUndo();S.tap();savePaint();upPct()};
