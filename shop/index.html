@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
 <title>가게 놀이</title>
-<meta name="description" content="혼자 또는 둘이 함께 하는 돈 계산 가게 놀이">
+<meta name="description" content="혼자 또는 둘이 함께 하는 돈 계산 가게 놀이, 계산대로 직접 계산">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -107,10 +107,33 @@ button:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2p
  </div>
 </main>
 <section id="play">
- <div class="pbar"><button class="bb" id="back">← 그만하기</button><h2 id="pTitle"></h2><span class="turn" id="turn" hidden></span><span class="piggy" id="piggy">🐷 0</span></div>
+ <div class="pbar"><button class="bb" id="back">← 그만하기</button><h2 id="pTitle"></h2><span class="turn" id="turn" hidden></span><span class="piggy" id="piggy">🐷 0</span><button class="bb calcb" id="calcBtn">🧮 계산대</button></div>
  <div class="area"><div class="shop"><div class="awn"></div><div class="sign" id="sign"></div><div class="items" id="items"></div><div class="q" id="q"></div></div><div class="desk" id="desk"></div></div>
 </section>
 
+<div id="calc" hidden><div class="ch"><b>🧮 계산대</b><span>더하기·빼기를 직접 해 봐요</span><button id="cX" aria-label="닫기">✕</button></div>
+<div class="tape" id="tape"></div><div class="disp" id="disp">0</div>
+<div class="keys"><button data-c="C" class="fn">C</button><button data-c="B" class="fn">⌫</button><button data-c="-" class="op">−</button><button data-c="+" class="op">＋</button>
+<button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button data-c="00">00</button>
+<button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button data-c="000">000</button>
+<button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button data-c="=" class="eq">＝</button>
+<button data-c="0" class="zero">0</button><button data-c="won" class="fn">🔊 읽기</button></div>
+<div class="ctip">💡 물건 가격표를 누르면 그 값이 들어가요</div></div>
+<style>
+.calcb{background:#fff3bf!important}
+#calc{position:fixed;z-index:15;right:14px;bottom:14px;width:min(360px,calc(100vw - 28px));background:#fffdf5;border-radius:24px;box-shadow:0 12px 40px #0004,0 0 0 4px #ffd8a8;padding:12px;display:flex;flex-direction:column;gap:8px;animation:pop .25s}
+#calc[hidden]{display:none}
+#calc .ch{display:flex;align-items:center;gap:8px}#calc .ch b{font-weight:400;font-size:21px}#calc .ch span{flex:1;font-size:14px;color:#a0846b}
+#calc .ch button{width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:0 3px 0 #0001;font-size:18px}
+.tape{background:#fff;border:2px dashed #ffd8a8;border-radius:14px;padding:6px 10px;min-height:44px;max-height:110px;overflow:auto;font-size:17px;color:#6b5a4e;line-height:1.5}
+.disp{background:#2b2d42;color:#d3f9d8;border-radius:14px;padding:8px 14px;text-align:right;font-size:34px;font-family:'Jua',monospace;min-height:56px;word-break:break-all}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keys button{min-height:52px;border-radius:14px;background:#fff;box-shadow:0 4px 0 #e9dccb;font-size:24px}
+.keys .op{background:#ffe8cc;font-size:28px}.keys .eq{background:#ff922b;color:#fff;grid-row:span 2}.keys .fn{background:#f1f3f5;font-size:18px}.keys .zero{grid-column:span 2}
+.ctip{font-size:13px;color:#a0846b;text-align:center}
+@media (max-height:560px) and (orientation:landscape){#calc{width:300px;bottom:8px;right:8px;padding:8px;gap:5px}.keys button{min-height:38px;font-size:19px}.tape{max-height:52px;min-height:30px}.disp{font-size:24px;min-height:40px;padding:4px 10px}.ctip{display:none}}
+@media (max-width:600px){#calc{left:8px;right:8px;width:auto;bottom:8px}}
+</style>
 <div id="modal"><div class="mbox" id="mbox"></div></div>
 <canvas id="fx"></canvas>
 <script>
@@ -179,7 +202,7 @@ let G=null;
 $('#goSolo').onclick=()=>{S.magic();start([{n:'나',lv:solo}],10)};
 $('#goDuo').onclick=()=>{S.magic();save.names=[$('#n1').value.trim()||'첫째',$('#n2').value.trim()||'둘째'];save.lvs=[+$('#l1').value,+$('#l2').value];persist();start(save.names.map((n,i)=>({n,lv:save.lvs[i]})),20)};
 function start(players,total){G={players,total,k:0,pig:0,first:0,shop:P(SHOPS)};players.forEach(p=>p.got=0);$('#play').classList.add('on');document.body.style.overflow='hidden';$('#turn').hidden=players.length<2;next()}
-function close(){$('#play').classList.remove('on');document.body.style.overflow='';G=null;try{speechSynthesis.cancel()}catch(e){}}
+function close(){$('#calc').hidden=true;$('#play').classList.remove('on');document.body.style.overflow='';G=null;try{speechSynthesis.cancel()}catch(e){}}
 let arm=0;$('#back').onclick=()=>{if(Date.now()-arm<2500){close();return}arm=Date.now();$('#back').textContent='한 번 더 누르면 나가요';setTimeout(()=>$('#back').textContent='← 그만하기',2500)};
 const cur=()=>G.players[G.k%G.players.length];
 function pickItems(n){return SH(G.shop.it).slice(0,n)}
@@ -214,6 +237,25 @@ function check(ok,el,s){const q=G.q;if(ok){G.lock=true;S.correct();setTimeout(S.
 function finish(){S.fanfare();rain(220);const duo=G.players.length>1;const txt=duo?G.players.map(p=>`${p.n} ${p.got}개`).join(' · '):`첫 번에 맞힌 문제 ${G.first} / ${G.total}`;say(duo?'둘이 함께 저금통을 가득 채웠어요!':'가게 놀이 완료! 저금통이 가득 찼어요!');
  setTimeout(()=>modal(`<div class="e">🐷💰</div><h3>${duo?'함께 저금통 가득!':'오늘 장사 끝!'}</h3><p>저금통 동전 ${G.pig}개<br>${txt}</p>`,[['한 번 더 🔁',()=>start(G.players.map(p=>({n:p.n,lv:p.lv})),G.total)],['처음으로',close]]),1500)}
 bindToggles();renderSetup();
+
+/* ---------- 계산대 ---------- */
+const CA={a:null,op:null,cur:'0',fresh:true,tape:[]};
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+function cShow(){$('#disp').textContent=fmt(CA.cur)+(CA.op&&CA.fresh&&CA.a!==null?` ${CA.op==='+'?'+':'−'}`:'');$('#tape').innerHTML=CA.tape.length?CA.tape.map(t=>`<div>${t}</div>`).join(''):'<span style="opacity:.6">계산한 식이 여기에 적혀요</span>';$('#tape').scrollTop=1e6}
+function cInput(k){S.tap();
+ if(/^\d+$/.test(k)){if(CA.fresh){CA.cur=k.replace(/^0+(?=\d)/,'')||'0';CA.fresh=false}else{CA.cur=(CA.cur==='0'?'':CA.cur)+k;CA.cur=CA.cur.replace(/^0+(?=\d)/,'')||'0'}if(CA.cur.length>9)CA.cur=CA.cur.slice(0,9);cShow();return}
+ if(k==='C'){CA.a=null;CA.op=null;CA.cur='0';CA.fresh=true;cShow();return}
+ if(k==='B'){if(!CA.fresh){CA.cur=CA.cur.slice(0,-1)||'0'}cShow();return}
+ if(k==='+'||k==='-'){if(CA.op&&!CA.fresh)cEq(true);CA.a=+CA.cur;CA.op=k;CA.fresh=true;cShow();return}
+ if(k==='='){cEq(false);return}
+ if(k==='won'){say(`${fmt(CA.cur)}원`);return}}
+function cEq(chain){if(CA.op===null||CA.a===null){return}const b=+CA.cur;const r=CA.op==='+'?CA.a+b:CA.a-b;CA.tape.push(`${fmt(CA.a)} ${CA.op==='+'?'+':'−'} ${fmt(b)} = <b style="font-weight:400;color:#e8590c">${fmt(r)}</b>`);if(CA.tape.length>20)CA.tape.shift();
+ if(!chain)say(`${fmt(CA.a)} ${CA.op==='+'?'더하기':'빼기'} ${fmt(b)}, 답은 ${fmt(r)}`);CA.cur=String(r);CA.a=null;CA.op=null;CA.fresh=true;S.coin();cShow()}
+$('#calc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)cInput(b.dataset.c)});
+$('#calcBtn').onclick=()=>{const c=$('#calc');c.hidden=!c.hidden;S.magic();if(!c.hidden){cShow();say('계산대를 열었어. 숫자를 눌러서 직접 계산해 봐.')}};
+$('#cX').onclick=()=>{$('#calc').hidden=true;S.tap()};
+// 물건 가격표를 누르면 계산대에 값 넣기
+document.addEventListener('click',e=>{if($('#calc').hidden)return;const it=e.target.closest('.item');if(!it)return;const m=it.textContent.replace(/,/g,'').match(/(\d+)\s*원/);if(m){CA.cur=m[1];CA.fresh=false;cShow();S.tap()}},true);
 
 }
 </script>
